@@ -85,7 +85,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
 .steps{display:flex;flex-wrap:wrap;gap:8px}
 .steps button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer;font-size:14px}
 .steps button[aria-selected=true]{border-color:var(--acc);background:var(--accBg);color:var(--accInk)}
-.steps .tick{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--panel);color:var(--mute)}.steps .tick.on{background:var(--ok);color:#fff}
+.steps .tick{width:20px;height:20px;min-height:0;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--panel);color:var(--mute)}.steps .tick.on{background:var(--ok);color:#fff}
 .guide{display:grid;gap:22px;max-width:760px}.guide section{display:grid;gap:8px}.guide p{margin:0}
 .pairs{display:flex;flex-wrap:wrap;gap:8px}
 .pr{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:99px;padding:3px 4px 3px 12px;background:var(--panel);font-weight:600}
@@ -125,7 +125,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{position:relative;display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border:1.5px solid var(--line);border-radius:99px;cursor:pointer;font-size:14px;font-weight:500}
 .chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none}.chip:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}.chip:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 .lform .chip{border-color:#2b3d6e;color:#dbe5ff}.lform select,.lform textarea{background:#0a1226;border-color:#2b3d6e;color:#eef3ff}.lform small,.lform .mute{color:#a9b8da}.lform h3{color:#9fbcff}
-.pform{display:grid;gap:16px}.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}.tick input{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--acc);flex:none}
+.pform{display:grid;gap:16px}.tickl{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}.tickl input{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--acc);flex:none}
 .exp .q-bpo,.exp .q-fl{display:none}.exp:has(input[name=expBpo]:checked) .q-bpo,.exp:has(input[name=expFl]:checked) .q-fl{display:grid}
 .exp:has(input[name=expNone]:checked) .chips .chip{opacity:.4;pointer-events:none}.exp:has(input[name=expNone]:checked) .q-bpo,.exp:has(input[name=expNone]:checked) .q-fl{display:none}.lform input,.lform select{color-scheme:dark}[data-act=copySum]{justify-self:start}
 .pf{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
@@ -591,7 +591,7 @@ function profFields(v,dark){v=v||{};const av=v.avail||{days:['Mon','Tue','Wed','
  <small class="mute">Use your own time zone. We show US Eastern time for clients.</small></div>
  <div class="pgrp exp"><h3>Work experience</h3><div class="f"><span class="req">What experience do you have?</span><small>Choose all that apply.</small>
  <div class="chips"><label class="chip"><input type="checkbox" name="expBpo" value="1"${b.has?' checked':''}>BPO or call center</label><label class="chip"><input type="checkbox" name="expFl" value="1"${b.freelance?' checked':''}>Freelancing (remote clients)</label></div>
- <label class="tick"><input type="checkbox" name="expNone" value="1"${v.bpo&&!b.has&&!b.freelance?' checked':''}> I have no BPO or freelancing experience yet</label></div>
+ <label class="tickl"><input type="checkbox" name="expNone" value="1"${v.bpo&&!b.has&&!b.freelance?' checked':''}> I have no BPO or freelancing experience yet</label></div>
  <div class="two q-bpo"><label class="f">BPO: years of experience<input type="number" name="bpoYears" min="0" max="40" step="0.5" inputmode="decimal" value="${b.has?esc(b.years??''):''}"></label>
  <label class="f">BPO: roles or accounts<input name="bpoRoles" value="${esc(b.roles)}" placeholder="e.g. US telco sales, real estate cold calling"></label></div>
  <div class="two q-fl"><label class="f">Freelancing: years of experience<input type="number" name="flYears" min="0" max="40" step="0.5" inputmode="decimal" value="${b.freelance?esc(b.flYears??''):''}"></label>
