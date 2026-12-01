@@ -465,7 +465,8 @@ function renderMain(){const el=$('#main');if(!el)return;const a=document.activeE
  const v=lastView;let h='';
  if(v==='admin')h=ui.atab==='agents'?adminAgentsHTML():ui.atab==='training'?adminTrainHTML():ui.atab==='recordings'?adminRecHTML():adminTsHTML();
  else if(v==='agent'){if(ui.tab==='profile')h=profTabHTML();else if(ui.tab==='training')h=ui.day?dayHTML():courseHTML();else h=tsFormHTML()+tsListHTML()}
- el.innerHTML=h;if(ui.mock){const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight}
+ const keep=[...el.querySelectorAll('[data-keep]')].map(x=>[x.dataset.keep,x.scrollTop]);const wy=window.scrollY;
+ el.innerHTML=h;keep.forEach(([k,t])=>{const x=el.querySelector(`[data-keep="${k}"]`);if(x)x.scrollTop=t});if(Math.abs(window.scrollY-wy)>2)window.scrollTo(0,wy);if(ui.mock){const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight}
  const bn=$('#bellN');if(bn){const u=Object.values(S.notes).filter(n=>!n.read).length;bn.hidden=!u;bn.textContent=u}
  const bb=$('#bellBox');if(bb)bb.innerHTML=ui.bellOpen?bellHTML():'';
  renderModal()}
@@ -783,7 +784,7 @@ function mockHTML(c,p){const m=ui.mock&&ui.mock.day===c.n?ui.mock:null;const M=c
   ${recd&&m.status==='done'?`<p class="small">Not happy with this call? Call again. Your best Day 5 call is shown on your profile, and you can choose a different one on your Profile tab.</p>`:''}
   ${recd&&m.status==='done'?(m.upload==='saving'?'<p class="small"><span class="badge acc">Sending the recording to your admin…</span></p>':m.upload==='saved'?'<p class="small"><span class="badge ok">Recording sent to your admin</span></p>':m.upload==='failed'?'<div class="row"><span class="badge bad">The recording could not be sent</span><button class="btn sm ghost" data-act="recRetry">Try again</button></div>':''):''}
   ${m.status==='done'?`<div class="row"><button class="btn acc" data-act="mockStart">Call again</button><button class="btn ghost" data-act="dtab" data-k="test">Go to the test</button></div>`:''}</div>`}
- return`<div class="callwrap"><div class="cmain">${persona}${call}</div><aside class="sside card soft"><div class="row sp"><h3>Call script</h3><span class="small mute">Your reference</span></div><div class="script">${scriptHTML(c)}</div></aside></div>`}
+ return`<div class="callwrap"><div class="cmain">${persona}${call}</div><aside class="sside card soft" data-keep="script"><div class="row sp"><h3>Call script</h3><span class="small mute">Your reference</span></div><div class="script">${scriptHTML(c)}</div></aside></div>`}
 const fbHTML=f=>`<div class="fb"><div class="row"><span class="big" style="font-size:40px">${+f.score||0}</span><span class="mute">/ 100</span></div><p>${esc(f.summary)}</p>
  ${(f.strengths||[]).length?`<div><b>What went well</b><ul>${f.strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
  ${(f.misheard||[]).length?`<div><b>Words to practise</b><div class="scroll"><table class="stack"><thead><tr><th>Heard as</th><th>You likely said</th><th>How to fix it</th></tr></thead><tbody>${f.misheard.map(x=>`<tr><td>${esc(x.heard)}</td><td><b>${esc(x.likely)}</b></td><td>${esc(x.tip)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
