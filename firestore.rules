@@ -48,6 +48,18 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && resource.data.pid == request.auth.uid);
     }
 
+    // Day 5 call recordings: the agent saves their own; only admins can list, play, download or delete them.
+    match /recordings/{rid} {
+      allow create: if signedIn() && request.resource.data.pid == request.auth.uid && hasAccess('training');
+      allow read, delete: if isAdmin();
+    }
+    // Audio for a recording, split into pieces under Firestore's 1 MB document limit.
+    match /recparts/{id} {
+      allow create: if signedIn() && request.resource.data.pid == request.auth.uid && hasAccess('training')
+        && request.resource.data.d is string && request.resource.data.d.size() <= 800000;
+      allow read, delete: if isAdmin();
+    }
+
     // Admin notifications. An agent can only post their own sign-up notice.
     match /notes/{id} {
       allow create: if signedIn() && request.resource.data.pid == request.auth.uid && request.resource.data.kind == 'signup';

@@ -120,6 +120,11 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
 .sline{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--panel)}.sline.you{background:var(--accBg)}.sline p{margin:0}
 .swho{font-weight:700;font-size:13px;padding-top:2px}details summary{cursor:pointer;min-height:32px}
 @media(max-width:600px){.sline{grid-template-columns:minmax(0,1fr) auto}.swho{grid-column:1/-1}}
+/* call layout */
+.callwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}.cmain{display:grid;gap:16px}
+.sside{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}.sside .sline{grid-template-columns:minmax(0,1fr) auto;background:var(--bg)}.sside .sline.you{background:var(--accBg)}.sside .swho{grid-column:1/-1}
+.recnote{display:flex;gap:10px;align-items:center;background:var(--badBg);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:14px}.recnote .dot{width:10px;height:10px;border-radius:50%;background:var(--bad);flex:none}
+@media(max-width:960px){.callwrap{grid-template-columns:minmax(0,1fr)}.sside{position:static;max-height:none}}
 /* overlay */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:50}
 .modal{background:var(--bg);border-radius:18px;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:clamp(16px,3vw,28px);display:grid;gap:16px}
@@ -173,7 +178,8 @@ const COURSE=[
    ['If she asks how you got her number','We use public property records. If you prefer, I can take you off our list.','Stay calm and slow down.'],
    ['If she is not interested','I understand. Thank you for your time, Linda. Have a great evening.','Falling tone: sound sure, not upset.']]},
   {h:'6. Close the call',lines:[['You','Thank you so much, Linda. I will send the details and follow up next week. Have a great evening.','TH in "thank"; finish "send" and "week".']]}],
- mock:{name:'Linda Parker',voice:'airy',hello:'Hello, this is Linda.',who:'Linda Parker, a homeowner in Dallas, Texas. Polite but busy: she is cooking dinner.',ai:'Your house is on Oak Street. You are short on time. If the caller is clear and polite, you allow one quick question and say you might think about selling next year. If anything sounds unclear, ask them to repeat.',turns:6,
+ guided:['Hello?','Yes, this is Linda. Who is calling?','Okay. What is this about?','I am cooking dinner, so I only have a minute.','Maybe. We might think about selling next year.','Sure. Bye now.'],
+ mock:{name:'Linda Parker',voice:'airy',hello:'Hello?',who:'Linda Parker, a homeowner in Dallas, Texas. Polite but busy: she is cooking dinner.',ai:'Your house is on Oak Street. You are short on time. If the caller is clear and polite, you allow one quick question and say you might think about selling next year. If anything sounds unclear, ask them to repeat.',turns:6,
   goal:'Open the call: greet Linda, give your name and company (Summit Home Buyers), say why you are calling, and ask if it is a good time.',tips:['Slow, clear TH in "thank you" and "this".','Teeth on lip for the V in "very".','Short I in "Is this a good time?"']},
  test:{mcq:[
   {listen:'coffee',q:'Listen, then choose the word you hear.',o:['copy','coffee'],a:1,alt:{q:'Which word uses the F sound (top teeth on lower lip)?',o:['copy','coffee'],a:1}},
@@ -197,6 +203,17 @@ const COURSE=[
   {h:'The three sounds of -s',p:'<b>/s/</b> after voiceless sounds: helps, books, units. <b>/z/</b> after voiced sounds: calls, homes, owners, buyers. <b>/iz/</b>, an extra syllable, after s, z, sh, ch and j sounds: offices, businesses, houses, changes.',line:'She asked about the offices and the houses we visited.'}],
  pairs:[['thirteen','thirty'],['fifteen','fifty'],['asked','wanted'],['called','visited'],['homes','houses'],['a record','to record']],
  say:['Would you be available for a short appointment?','We are interested in properties in your neighborhood.','I booked fifteen appointments and called fifty owners.','I wanted to follow up on the information I emailed.','Our company helps homeowners with a simple process.','She asked about the offices and the houses we visited.'],
+ script:[
+  {h:'1. Greet and confirm the name',lines:[['You','Hi, is this Robert?','Short I in "is this".'],['Robert','Yeah, who is this?']]},
+  {h:'2. Introduce yourself and the reason',lines:[['You','Hi Robert, this is {me} from Summit Home Buyers. We are interested in properties in your neighborhood, and I wanted to ask if you would consider an offer on your rental.','IN-ter-es-ted (three syllables), PROP-er-ties, NEIGH-bor-hood; "wanted" has two syllables.'],['Robert','Okay, what about it?']]},
+  {h:'3. Ask for two minutes',lines:[['You','Do you have a minute for two quick questions?','Rising tone at the end.'],['Robert','I guess. Make it quick.']]},
+  {h:'4. Discovery question 1',lines:[['You','Thank you. How long have you owned the property?','"owned" is one syllable, with a D sound at the end.'],['Robert','About eleven years.']]},
+  {h:'5. Discovery question 2',lines:[['You','Eleven years, that is great. And what condition is it in? Does it need any repairs?','con-DI-tion, re-PAIRS; stress the number: e-LEV-en.'],['Robert','It needs a new roof, honestly.']]},
+  {h:'6. Suggest the next step',lines:[['You','Thank you, that is very helpful. Our manager can prepare an offer. Would you be available for a short appointment this week?','MAN-a-ger, a-VAIL-a-ble, ap-POINT-ment.'],['Robert','Maybe. What would the offer be?'],
+   ['If he asks about price','Our manager looks at the property first, so the offer is fair. The call only takes about fifteen minutes.','fif-TEEN: stress the end.'],
+   ['If he is not ready','I understand. Would it be okay if I called you back in a few months?','Falling tone on statements, rising on the question.']]},
+  {h:'7. Close the call',lines:[['You','Thanks, Robert. I will email you the details and confirm the appointment. Have a good day.','"emailed" and "confirmed" end with a D sound when you say them in past tense.']]}],
+ guided:['Yeah, hello?','Yeah, who is this?','Okay, what about it?','I guess. Make it quick.','About eleven years.','It needs a new roof, honestly.','Maybe. What would the offer be?','Alright, send me the details. Bye.'],
  mock:{name:'Robert Chen',voice:'rounded',hello:'Yeah, hello?',who:'Robert Chen, a landlord who owns two rental houses in Houston, Texas. Practical and a little impatient.',ai:'You answer questions briefly. You have owned the main rental for eleven years and it needs a new roof. You are mildly interested if the numbers make sense. If a word sounds wrong, ask what they meant.',turns:8,
   goal:'Open the call, then ask at least two discovery questions: how long Robert has owned the property, and what condition it is in.',tips:['ap-POINT-ment, PROP-er-ty, IN-ter-es-ted.','"asked" is one syllable; "wanted" is two.','Stress the number: elev-EN YEARS.']},
  test:{mcq:[
@@ -221,6 +238,16 @@ const COURSE=[
   {h:'Shadowing',p:'Play a model line, then say it straight after with the same rhythm, pauses and stress, as if you were its shadow. Do each line three times: first slowly, then at the model\'s speed, then without listening first.'}],
  pairs:[['check it out','an offer'],['pick it up','this Sunday'],['is it a good time','next week']],
  say:['Hi, is this Linda? This is Ana from Summit Home Buyers.','I am calling because we are buying homes in your area.','Is it a good time for a quick question?','I would like to ask if you would consider an offer on your property.','That is okay, I will keep it short.','Can I ask how long you have owned it?'],
+ script:[
+  {h:'1. Greet and confirm the name',lines:[['You','Hi, is this Patricia?','Short, light "is this".'],['Patricia','Yes. Who is this?']]},
+  {h:'2. Introduce yourself',lines:[['You','Hi Patricia, this is {me} from Summit Home Buyers. I will keep it short.','Pause after "Patricia" and after "Buyers".'],['Patricia','How did you get my number?']]},
+  {h:'3. Handle her caution',lines:[['You','That is a fair question. We use public property records. If you would prefer, I can take you off our list.','Link "take you off our": ta-kyu-wo-fa-wer. Stay calm.'],['Patricia','No, it is okay. What is this about?']]},
+  {h:'4. Give the reason',lines:[['You','We are buying homes in your area, and I would like to ask if you would consider an offer on your house.','Thought groups: We are buying homes / in your area, / and I would like to ask / if you would consider an offer.'],['Patricia','I might. It depends.']]},
+  {h:'5. Discovery: timeline',lines:[['You','Can I ask if you are thinking of moving in the next year?','Link "thinking of": thin-kin-gof.'],['Patricia','Maybe within six months. My daughter lives in Tucson.']]},
+  {h:'6. Discovery: condition',lines:[['You','That is exciting. What condition is the house in? Does it need any work?','Stress the content words: CON-di-tion, HOUSE, WORK.'],['Patricia','The kitchen is pretty old.']]},
+  {h:'7. Discovery: motivation',lines:[['You','And what is most important to you if you sell: timing, price, or an easy process?','List tone: rise, rise, fall.'],['Patricia','Probably an easy process.']]},
+  {h:'8. Next step and close',lines:[['You','That makes sense. Our specialist can walk you through it with no obligation. Would you like a call later this week?','Use contractions naturally: that\'s, you\'d, I\'ll.'],['Patricia','Okay, sure.'],['You','Great. I will set it up and send you a text. Thank you, Patricia.','Falling tone: sound sure.']]}],
+ guided:['Hi, Patricia speaking.','Yes. Who is this?','How did you get my number?','No, it is okay. What is this about?','I might. It depends.','Maybe within six months. My daughter lives in Tucson.','The kitchen is pretty old.','Probably an easy process.','Okay, sure. Thanks for calling.'],
  mock:{name:'Patricia Gomez',voice:'glassy',hello:'Hi, Patricia speaking.',who:'Patricia Gomez, who owns a three-bedroom house in Phoenix, Arizona. Curious but cautious; she has had many spam calls.',ai:'You ask who they are and how they got your number before answering questions. If they explain calmly and clearly, you share that you might move closer to your daughter within six months and the kitchen needs updating.',turns:9,
   goal:'Open the call, handle her caution, then ask three discovery questions: timeline, condition and why she might sell.',tips:['Speak in short chunks with small pauses.','Link "an offer" and "is it a".','Use contractions: I\'m, we\'re, that\'s.']},
  test:{mcq:[
@@ -246,6 +273,14 @@ const COURSE=[
   {h:'Phonetic alphabet',p:'Use it to spell names and emails: "Parker: P as in Papa, A as in Alpha, R as in Romeo, K as in Kilo, E as in Echo, R as in Romeo."',words:[['A','Alpha'],['B','Bravo'],['C','Charlie'],['D','Delta'],['E','Echo'],['F','Foxtrot'],['G','Golf'],['H','Hotel'],['I','India'],['J','Juliett'],['K','Kilo'],['L','Lima'],['M','Mike'],['N','November'],['O','Oscar'],['P','Papa'],['Q','Quebec'],['R','Romeo'],['S','Sierra'],['T','Tango'],['U','Uniform'],['V','Victor'],['W','Whiskey'],['X','X-ray'],['Y','Yankee'],['Z','Zulu']]}],
  pairs:[['thirteenth','thirtieth'],['Mike','Papa'],['Sierra','Victor']],
  say:['Is this a good time to talk?','When would be a good time to call back?','Would Tuesday, Wednesday, or Thursday work better?','Your number is five five five, two one four, eight zero zero nine.','So that is Tuesday, March third, at two thirty p.m. Central time.','That is P as in Papa, A as in Alpha, R as in Romeo, K as in Kilo.'],
+ script:[
+  {h:'1. Reconnect',lines:[['You','Hi James, this is {me} from Summit Home Buyers. You mentioned you would like an offer on your home. Is this a good time?','Rising tone on "a good time?"'],['James','Yeah, go ahead.']]},
+  {h:'2. Offer the call with the specialist',lines:[['You','Great. Our specialist can walk you through the offer in a fifteen-minute call. Would Tuesday, Wednesday, or Thursday work better?','List tone: Tuesday ↗, Wednesday ↗, or Thursday ↘?'],['James','Tuesday or Thursday afternoon.']]},
+  {h:'3. Set the time with the time zone',lines:[['You','How about Thursday at two thirty p.m., Eastern time?','Slow down for the time and time zone.'],['James','That works.']]},
+  {h:'4. Ask for and read back the phone number',lines:[['You','And what is the best number to reach you?'],['James','It is 404-555-0172.'],['You','Let me read that back: four zero four, five five five, zero one seven two. Is that right?','Groups of 3, 3, 4 with short pauses. Say "zero", not "oh".'],['James','Yep, that is right.']]},
+  {h:'5. Ask for and spell back the email',lines:[['You','And what is your email address?'],['James','It is james dot walker at outlook dot com.'],['You','So that is james dot walker at outlook dot com. Walker: W as in Whiskey, A as in Alpha, L as in Lima, K as in Kilo, E as in Echo, R as in Romeo.','Slow, clear phonetic alphabet.'],['James','That is correct.']]},
+  {h:'6. Recap and close',lines:[['You','Perfect. So that is Thursday at two thirty p.m. Eastern time. Our specialist will call you at four zero four, five five five, zero one seven two. Thank you, James.','Falling tone; pause after each detail.']]}],
+ guided:['Hello, James Walker.','Yeah, go ahead.','Tuesday or Thursday afternoon.','That works.','It is 404-555-0172.','Yep, that is right.','It is james dot walker at outlook dot com.','That is correct.','Great, talk then. Bye.'],
  mock:{name:'James Walker',voice:'buttery',hello:'Hello, James Walker.',who:'James Walker, a homeowner in Atlanta, Georgia, who already said he would like an offer. Friendly but speaks fast.',ai:'You agree to a fifteen-minute call with a specialist. You are free Tuesday or Thursday afternoon, Eastern time. Give your number as 404 555 0172 and your email as james.walker@outlook.com quickly, and correct the caller if they read anything back wrong.',turns:10,
   goal:'Book a call with the specialist: agree a day and time with the time zone, then read back James\'s phone number and email to confirm.',tips:['Rising tone on yes/no questions.','Read numbers in groups: 3, 3, 4.','Spell with the phonetic alphabet if unsure.']},
  test:{mcq:[
@@ -268,6 +303,16 @@ const COURSE=[
   {h:'Your delivery checklist',p:'Day 1: clear P/F, B/V, TH, I/EE, S/SH. Day 2: correct word stress, -ed and -s endings. Day 3: thought groups, linking and contractions. Day 4: rise and fall, steady pace, numbers in groups. Always: if someone asks to be removed from the list, confirm politely and remove them.'}],
  pairs:[],
  say:['I understand. Is that because you plan to stay, or because the timing is not right?','Good question. We use public property records.','If you would like, I can take you off our list.','No problem. Would later today or tomorrow morning be better?','That is exactly what our specialist works out with you.','Thank you for your time, Linda. Have a great day.'],
+ script:[
+  {h:'1. Opener',lines:[['You','Hi, is this Mark?'],['Mark','Yeah. Who is calling?'],['You','Hi Mark, this is {me} from Summit Home Buyers. I will be brief. We are buying homes in Orlando, and I wanted to ask if you would consider an offer on your property.','Thought groups; finish every word.']]},
+  {h:'2. Objection: not interested',lines:[['Mark','I am not interested.'],['You','I understand. Just so I know, is that because you plan to keep it, or because the timing is not right?','Slow down; rise on "keep it", fall on "right".']]},
+  {h:'3. Objection: how did you get my number',lines:[['Mark','How did you get my number?'],['You','Good question. We use public property records. If you would like, I can take you off our list.','Calm, falling tone.']]},
+  {h:'4. Discovery',lines:[['Mark','Well... it was my parents\' house. It is empty now.'],['You','I am sorry to hear about your parents. Can I ask what condition the house is in?','Soften your voice; stress CON-di-tion.'],['Mark','It needs a lot of work.'],['You','That is okay, we buy houses as they are. If you sold, when would you want to close?','"houses" has an extra syllable: HOU-ziz.']]},
+  {h:'5. Objection: send me an email',lines:[['Mark','Maybe in a couple of months. Just send me an email.'],['You','Happy to. What is the best email for you? And so I send the right details, our specialist can explain the offer in a fifteen-minute call. Would Tuesday or Wednesday work better?','fif-TEEN; choice tone: rise on Tuesday, fall on Wednesday.']]},
+  {h:'6. Objection: what is your offer',lines:[['Mark','Fine. What is your offer, then?'],['You','That is exactly what our specialist works out with you, based on the house. Would Wednesday at ten a.m. work?','Confident falling tone, then rise on the question.']]},
+  {h:'7. Confirm and close',lines:[['Mark','Wednesday at ten works.'],['You','Great. So that is Wednesday at ten a.m. Eastern time. Thank you for your time, Mark. Have a great day.','Read back the day, time and time zone slowly.']]},
+  {h:'If he asks to be removed',lines:[['You','Of course. I will take you off our list right away. Have a good day.','Always respect a removal request.']]}],
+ guided:['Hello?','Yeah. Who is calling?','I am not interested.','How did you get my number?','Well... it was my parents\' house. It is empty now.','It needs a lot of work.','I do not know. Maybe in a couple of months. Just send me an email.','Fine. What is your offer, then?','Wednesday at ten works.','Okay. Bye.'],
  mock:{name:'Mark Davis',voice:'rounded',hello:'Hello?',who:'Mark Davis, who owns a house in Orlando, Florida that he inherited from his parents.',ai:'Start sceptical. Raise at least two objections during the call, chosen from: "I\'m not interested", "How did you get my number?", "Just send me an email", "What\'s your offer?". If the caller handles them calmly and clearly, admit the house is empty and needs work, and agree to a call with the specialist on a day they suggest.',turns:12,
   goal:'Run the whole call: opener, discovery, handle at least two objections, book the specialist call and confirm the details.',tips:['Slow down when you hear an objection.','Falling tone on statements: sound sure.','Confirm details by reading them back.']},
  test:{mcq:[
@@ -310,11 +355,11 @@ const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const ADMINS={'c3644963c922219fe34eec36c6eb40efd583149f86cab77002f0e0273cf3cac3':'Admin'};
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const pwHash=(email,p)=>sha256('vp|'+email+'|'+p);
-let db=null,tts=null,dict=null,sample=null,loaded=false,fbAuth=null;
-const S={people:{},progress:{},ts:{},notes:{}};
+let db=null,tts=null,dict=null,sample=null,dls=null,loaded=false,fbAuth=null;
+const S={people:{},progress:{},ts:{},notes:{},recs:{}};
 let sess=LS.get('vp.sess',{});const saveSess=()=>LS.set('vp.sess',sess);
 const wk0=wkStart(today());
-const ui={loginMode:'signin',atab:'agents',tab:'',day:0,dtab:'guide',aweek:wk0,fweek:wk0,q:'',confirm:'',modal:null,bellOpen:false,rec:null,res:{},test:null,mock:null,tsEdit:null,ts:null};
+const ui={loginMode:'signin',atab:'agents',tab:'',day:0,dtab:'guide',aweek:wk0,fweek:wk0,q:'',confirm:'',modal:null,bellOpen:false,rec:null,res:{},test:null,mock:null,tsEdit:null,ts:null,aud:{},audBusy:''};
 const toast=m=>{const t=$('#toast');t.innerHTML=`<div class="toast" role="status">${esc(m)}</div>`;clearTimeout(toast.h);toast.h=setTimeout(()=>t.innerHTML='',3600)};
 const dbNote=m=>{$('#dbnote').innerHTML=m?`<div class="dbnote">${esc(m)}</div>`:''};
 async function W(fn,ok){if(!db){toast('Storage is not available here, so nothing was saved.');return false}
@@ -378,7 +423,7 @@ function render(){sync();const v=view();lastView=v;const app=$('#app');
  if(v==='login'||v==='adminLogin'){app.innerHTML=loginHTML(v);return}
  if(v==='setup'||v==='removed'){app.innerHTML=`<div class="login"><div class="lcard"><div class="glow"><img src="${LOGO}" alt="Virtual Prime"></div><div class="lform" style="text-align:center">${v==='setup'?'<p>Setting up your account…</p><p class="small mute">If this takes more than a few seconds, sign out and sign in again.</p>':'<h2>Your account was removed</h2><p class="small mute">Contact your Virtual Prime admin if you think this is a mistake.</p>'}<button class="btn ghost" style="color:#eef3ff" data-act="signout">Sign out</button></div></div></div>`;return}
  let tabs=[];
- if(v==='admin')tabs=[['agents','Agents'],['training','Training progress'],['timesheets','Timesheets']];
+ if(v==='admin')tabs=[['agents','Agents'],['training','Training progress'],['timesheets','Timesheets'],['recordings','Call recordings']];
  else{const ac=me().access||{};if(ac.training)tabs.push(['training','Training']);if(ac.timesheet)tabs.push(['timesheet','Timesheet']);if(!tabs.some(t=>t[0]===ui.tab))ui.tab=tabs[0]?tabs[0][0]:''}
  const cur=v==='admin'?ui.atab:ui.tab;
  app.innerHTML=header(v)+(tabs.length>1||v==='admin'?`<nav class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-act="tab" data-k="${k}" aria-selected="${k===cur}">${l}</button>`).join('')}</nav>`:'')+`<main id="main"></main><div id="bellBox"></div>`;
@@ -387,9 +432,9 @@ let stale=false;
 function renderMain(){const el=$('#main');if(!el)return;const a=document.activeElement;
  if(a&&el.contains(a)&&a.matches('input,select,textarea')&&!a.matches('[type=radio],[type=checkbox]')){stale=true;return}stale=false;
  const v=lastView;let h='';
- if(v==='admin')h=ui.atab==='agents'?adminAgentsHTML():ui.atab==='training'?adminTrainHTML():adminTsHTML();
+ if(v==='admin')h=ui.atab==='agents'?adminAgentsHTML():ui.atab==='training'?adminTrainHTML():ui.atab==='recordings'?adminRecHTML():adminTsHTML();
  else if(v==='agent'){if(!ui.tab)h=waitHTML();else if(ui.tab==='training')h=ui.day?dayHTML():courseHTML();else h=tsFormHTML()+tsListHTML()}
- el.innerHTML=h;
+ el.innerHTML=h;if(ui.mock){const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight}
  const bn=$('#bellN');if(bn){const u=Object.values(S.notes).filter(n=>!n.read).length;bn.hidden=!u;bn.textContent=u}
  const bb=$('#bellBox');if(bb)bb.innerHTML=ui.bellOpen?bellHTML():'';
  renderModal()}
@@ -475,7 +520,7 @@ function dayHTML(){const c=COURSE[ui.day-1];const p=dayP(sess.aid,c.n);const t=u
  <div class="steps" role="tablist">${steps.map(([k,l,d],i)=>`<button role="tab" data-act="dtab" data-k="${k}" aria-selected="${t===k}"><span class="tick${d?' on':''}">${d?'✓':i+1}</span>${esc(l)} <span class="small mute">${c.plan[i][1]} min</span></button>`).join('')}</div></section>
  <section class="card">${body}</section>`}
 function scriptHTML(c){if(!c.script)return'';const nm=String(me().name||'').split(/\s+/)[0]||'your name';
- return c.script.map(st=>`<div class="sstage"><h3>${esc(st.h)}</h3>${st.lines.map(([who,t,tip])=>{const txt=t.replace(/\{me\}/g,nm);const you=!/^Linda$/.test(who);
+ return c.script.map(st=>`<div class="sstage"><h3>${esc(st.h)}</h3>${st.lines.map(([who,t,tip])=>{const txt=t.replace(/\{me\}/g,nm);const you=who!==c.mock.name.split(' ')[0];
   return`<div class="sline${you?' you':''}"><span class="swho">${esc(who)}</span><div><p>${esc(txt)}</p>${tip?`<p class="small mute">Watch: ${esc(tip)}</p>`:''}</div>${you?spk(txt):''}</div>`}).join('')}</div>`).join('')}
 function guideHTML(c,p){return`<div class="guide">${c.guide.map(s=>`<section><h2>${esc(s.h)}</h2><p>${s.p}</p>
  ${s.pairs?`<div class="pairs">${s.pairs.map(([a,b])=>`<span class="pr">${esc(a)}${spk(a)}<span class="vs">vs</span>${esc(b)}${spk(b)}</span>`).join('')}</div>`:''}
@@ -491,28 +536,46 @@ function drillsHTML(c,p){return`<div class="row sp"><div><h2>Drills</h2><p class
  <div class="row">${p.drills?'<span class="badge ok">Drills done</span>':''}<button class="btn ${p.drills?'ghost':'acc'}" data-act="markStep" data-k="drills" data-next="mock">${p.drills?'Go to the mock call':'Drills done · go to the mock call'}</button></div>`}
 
 /* ---------- mock call ---------- */
-function mockHTML(c,p){const m=ui.mock&&ui.mock.day===c.n?ui.mock:null;const M=c.mock;
- const persona=`<aside class="persona"><div class="ph">${initials(M.name)}</div><div><h3>${esc(M.name)}</h3><p class="mute small">${esc(M.who)}</p></div>
- <div><p class="small mute" style="margin:0">Your goal</p><p>${esc(M.goal)}</p></div><div><p class="small mute" style="margin:0">Focus on</p><ul class="small">${M.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
- ${p.mock?`<p class="small mute" style="margin:0">Last result: <b style="color:#fff">${p.mock.score}/100</b> · ${ago(p.mock.at)}</p>`:''}</aside>`;
- if(!sample)return`<div class="call">${persona}<div class="empty">The AI prospect is only available when the portal is opened on claude.ai, in Chrome or the Claude desktop app.</div></div>`;
- let right='';
- if(!m)right=`<div class="card soft"><h2>Mock call</h2><p>You are calling for <b>Summit Home Buyers</b>, a company that buys houses for cash. ${esc(M.name.split(' ')[0])} will answer; you speak first after the hello.</p>
-  <p class="small mute">${dict?'Press <b>Speak</b>, say your line, then press <b>Send</b>. You can also type a line.':'Speech input is not available in this browser, so type your lines. Pronunciation is only scored when you speak.'} ${tts?'Turn your sound on: the prospect talks back.':''} When you finish, you get feedback based on what speech recognition heard.</p>
-  <div class="row"><button class="btn acc" data-act="mockStart">Start the call</button></div></div>`;
- else{const busy=m.status==='waiting';
-  right=`<div class="card soft"><div class="row sp"><h3>Call with ${esc(M.name)}</h3><span class="badge ${m.status==='done'?'ok':'acc'}">${m.status==='done'?'Call ended':m.status==='fb'?'Getting feedback…':busy?esc(M.name.split(' ')[0])+' is replying…':'On the call'}</span></div>
+const canAudio=()=>!window.claude&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+const RECDAY=5,MAXREC=20*60e3;
+function mockHTML(c,p){const m=ui.mock&&ui.mock.day===c.n?ui.mock:null;const M=c.mock;const fn=M.name.split(' ')[0];const ai=!!sample;const recd=c.n===RECDAY;
+ const last=p.mock?`<p class="small mute" style="margin:0">Last call: <b style="color:#fff">${p.mock.score!=null?p.mock.score+'/100':'completed'}</b> · ${ago(p.mock.at)}</p>`:'';
+ const persona=`<div class="persona"><div class="row" style="gap:14px;align-items:flex-start;flex-wrap:nowrap"><div class="ph">${initials(M.name)}</div><div><h3>${esc(M.name)}</h3><p class="mute small" style="margin:2px 0 0">${esc(M.who)}</p></div></div>
+ <div><p class="small mute" style="margin:0">Your goal</p><p style="margin:2px 0 0">${esc(M.goal)}</p></div><div><p class="small mute" style="margin:0">Focus on</p><ul class="small">${M.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>${last}</div>`;
+ const recNote=recd?`<div class="recnote"><span class="dot"></span><span>This Day 5 call is <b>recorded</b> and sent to your admin: ${canAudio()?'your microphone audio and the transcript.':'the transcript of the call.'}</span></div>`:'';
+ let call='';
+ if(!m)call=`<div class="card soft"><h2>${ai?'Mock call':'Guided practice call'}</h2>
+  <p>You are calling for <b>Summit Home Buyers</b>, a company that buys houses for cash. ${esc(fn)} answers; you speak first after the hello.</p>
+  <p class="small mute">${ai?`${esc(fn)} is played by AI and reacts to what you say.`:`${esc(fn)} follows the script beside you. Say your matching line, then press <b>Send</b>, and ${esc(fn)} answers with the next line.`} ${dict?'Press <b>Speak</b>, say your line, then press <b>Send</b>. You can also type.':'Speech input is not available in this browser: type your line or press <b>I said my line</b>.'} ${tts?'Turn your sound on: the prospect talks back.':''}${ai?' At the end you get feedback based on what speech recognition heard.':''}</p>
+  ${recNote}<div class="row"><button class="btn acc" data-act="mockStart">Start the call</button></div></div>`;
+ else{const busy=m.status==='waiting';const on=m.status==='live'||busy;
+  const st=m.status==='done'?'Call ended':m.status==='fb'?(ai?'Getting feedback…':'Saving…'):busy?esc(fn)+' is replying…':'On the call';
+  call=`<div class="card soft"><div class="row sp"><h3>Call with ${esc(M.name)}</h3><div class="row" style="gap:6px">${m.recOn?'<span class="badge bad">● Recording</span>':''}<span class="badge ${m.status==='done'?'ok':'acc'}">${st}</span></div></div>
   <div class="chat" id="chat">${m.msgs.map(x=>`<div class="msg ${x.who}"><b>${x.who==='p'?esc(M.name):'You'+(x.typed?' (typed)':'')}</b>${esc(x.text)}</div>`).join('')}</div>
-  ${m.status==='live'||busy?`${live('m')}<div class="row">${dict?`<button class="btn ${ui.rec&&ui.rec.key==='m'?'rec':'acc'}" data-act="rec" data-k="m"${busy?' disabled':''}>${ui.rec&&ui.rec.key==='m'?'■ Send':'● Speak'}</button>`:''}
+  ${on?`${live('m')}<div class="row">${dict?`<button class="btn ${ui.rec&&ui.rec.key==='m'?'rec':'acc'}" data-act="rec" data-k="m"${busy?' disabled':''}>${ui.rec&&ui.rec.key==='m'?'■ Send':'● Speak'}</button>`:`<button class="btn acc" data-act="mockSaid"${busy?' disabled':''}>I said my line</button>`}
    <form id="mockType" class="row" style="flex:1 1 240px"><input id="mockIn" placeholder="Or type your line…" autocomplete="off" style="flex:1;width:auto"${busy?' disabled':''}><button class="btn ghost" type="submit"${busy?' disabled':''}>Send</button></form></div>
-   <div class="row"><button class="btn ghost danger" data-act="mockEnd"${busy?' disabled':''}>End call and get feedback</button></div>`:''}
-  ${m.fb?fbHTML(m.fb):''}${m.status==='done'?`<div class="row"><button class="btn acc" data-act="mockStart">Call again</button><button class="btn ghost" data-act="dtab" data-k="test">Go to the test</button></div>`:''}</div>`}
- return`<div class="call">${persona}${right}</div>${c.script?`<details class="card soft"${m?'':' open'}><summary><b>Call script for reference</b> <span class="small mute">What to ask and what to say</span></summary><div class="script" style="margin-top:12px">${scriptHTML(c)}</div></details>`:''}`}
+   <div class="row"><button class="btn ghost danger" data-act="mockEnd"${busy?' disabled':''}>${ai?'End call and get feedback':'End call'}</button></div>`:''}
+  ${m.audioErr&&on?'<p class="small mute">Microphone recording was not allowed, so only the transcript will be saved.</p>':''}
+  ${m.fb?fbHTML(m.fb):''}${m.status==='done'&&!m.fb?`<p>Call complete. Compare your lines with the script beside you, and practise any line that did not come through clearly.</p>`:''}
+  ${recd&&m.status==='done'?(m.upload==='saving'?'<p class="small"><span class="badge acc">Sending the recording to your admin…</span></p>':m.upload==='saved'?'<p class="small"><span class="badge ok">Recording sent to your admin</span></p>':m.upload==='failed'?'<div class="row"><span class="badge bad">The recording could not be sent</span><button class="btn sm ghost" data-act="recRetry">Try again</button></div>':''):''}
+  ${m.status==='done'?`<div class="row"><button class="btn acc" data-act="mockStart">Call again</button><button class="btn ghost" data-act="dtab" data-k="test">Go to the test</button></div>`:''}</div>`}
+ return`<div class="callwrap"><div class="cmain">${persona}${call}</div><aside class="sside card soft"><div class="row sp"><h3>Call script</h3><span class="small mute">Your reference</span></div><div class="script">${scriptHTML(c)}</div></aside></div>`}
 const fbHTML=f=>`<div class="fb"><div class="row"><span class="big" style="font-size:40px">${+f.score||0}</span><span class="mute">/ 100</span></div><p>${esc(f.summary)}</p>
  ${(f.strengths||[]).length?`<div><b>What went well</b><ul>${f.strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
  ${(f.misheard||[]).length?`<div><b>Words to practise</b><div class="scroll"><table class="stack"><thead><tr><th>Heard as</th><th>You likely said</th><th>How to fix it</th></tr></thead><tbody>${f.misheard.map(x=>`<tr><td>${esc(x.heard)}</td><td><b>${esc(x.likely)}</b></td><td>${esc(x.tip)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
  ${(f.next||[]).length?`<div><b>Practise next</b><ul>${f.next.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}</div>`;
-function mockStart(){const c=COURSE[ui.day-1];ui.mock={day:c.n,msgs:[{who:'p',text:c.mock.hello}],status:'live',fb:null,spoke:false,turns:0};renderMain();sayIt(c.mock.hello,1,c.mock.voice)}
+function sayP(text,voice){if(!tts)return new Promise(ok=>setTimeout(ok,Math.min(4000,600+String(text).length*45)));return tts.speak(text,{rate:1,language:'en',...(voice?{voice}:{})}).catch(()=>{})}
+function stopRecorder(m){return new Promise(ok=>{const r=m&&m.recr;if(!r){ok(null);return}m.recr=null;m.recOn=false;clearTimeout(r.timer);
+ const done=()=>{try{r.stream.getTracks().forEach(t=>t.stop())}catch(e){}const b=r.chunks.length?new Blob(r.chunks,{type:r.mr.mimeType||'audio/webm'}):null;m.dur=Math.round((Date.now()-r.t0)/1000);ok(b)};
+ if(r.mr.state==='inactive')done();else{r.mr.addEventListener('stop',done,{once:true});try{r.mr.stop()}catch(e){done()}}})}
+function mockStart(){const c=COURSE[ui.day-1];try{tts&&tts.stop()}catch(e){}if(ui.mock&&ui.mock.recr)stopRecorder(ui.mock);
+ const m=ui.mock={day:c.n,ai:!!sample,msgs:[{who:'p',text:c.mock.hello}],gi:1,status:'live',fb:null,spoke:false,turns:0,t0:Date.now()};
+ if(c.n===RECDAY&&canAudio()){navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(stream=>{if(ui.mock!==m||m.status==='done'){stream.getTracks().forEach(t=>t.stop());return}
+   const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+   const mr=new MediaRecorder(stream,{...(mt?{mimeType:mt}:{}),audioBitsPerSecond:24000});const r={mr,stream,chunks:[],t0:Date.now()};mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data)};mr.start(1000);
+   r.timer=setTimeout(()=>{if(m.recr===r){try{mr.stop()}catch(e){}m.recOn=false;toast('Recording reached 20 minutes and stopped. The call can continue.');renderMain()}},MAXREC);m.recr=r;m.recOn=true;renderMain()})
+  .catch(()=>{m.audioErr=true;renderMain()})}
+ renderMain();sayIt(c.mock.hello,1,c.mock.voice)}
 function convo(c){const m=ui.mock;const msgs=[];let first=true;
  for(let i=1;i<m.msgs.length;i++){const x=m.msgs[i];if(x.who==='a'){const txt='Caller: '+x.text;if(first){msgs.push({role:'user',content:PERSONA_BASE(c.mock)+`\n\nYou picked up the phone and said: "${c.mock.hello}"\n\n`+txt});first=false}else{const L=msgs[msgs.length-1];if(L&&L.role==='user')L.content+='\n'+txt;else msgs.push({role:'user',content:txt})}}
   else{msgs.push({role:'assistant',content:x.text})}}
@@ -520,15 +583,21 @@ function convo(c){const m=ui.mock;const msgs=[];let first=true;
  return msgs}
 async function mockSend(text,typed){const m=ui.mock;if(!m||m.status!=='live')return;const c=COURSE[m.day-1];
  m.msgs.push({who:'a',text,typed:!!typed});if(!typed)m.spoke=true;m.turns++;m.status='waiting';renderMain();scrollChat();
+ if(!m.ai){const G=c.guided||[];await new Promise(ok=>setTimeout(ok,500));if(ui.mock!==m)return;
+  if(m.gi>=G.length){m.status='live';mockEnd();return}
+  const t=G[m.gi++];m.msgs.push({who:'p',text:t});m.status='live';renderMain();scrollChat();
+  if(m.gi>=G.length){m.closing=true;await sayP(t,c.mock.voice);setTimeout(()=>{if(ui.mock===m&&m.status==='live')mockEnd()},700)}else sayIt(t,1,c.mock.voice);return}
  try{const r=await sample(convo(c),{modelTier:'quick',cache:false});let t=String(r&&r.text||'').trim();const end=/\[END\]/i.test(t);t=t.replace(/\[END\]/ig,'').trim()||'Okay. Goodbye.';
   if(ui.mock!==m)return;m.msgs.push({who:'p',text:t});m.status='live';renderMain();scrollChat();sayIt(t,1,c.mock.voice);if(end)setTimeout(()=>{if(ui.mock===m&&m.status==='live')mockEnd()},400)}
  catch(e){if(ui.mock!==m)return;m.msgs.pop();m.turns--;m.status='live';renderMain();
   toast(e&&e.code==='not_granted'?'The AI prospect needs your permission. Press Speak or Send again and allow it.':e&&e.code==='rate_limited'?'The AI prospect is busy. Wait a moment, then send your line again.':'Could not reach the AI prospect. Send your line again.')}}
 const scrollChat=()=>{const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight};
-async function mockEnd(){const m=ui.mock;if(!m)return;const c=COURSE[m.day-1];if(ui.rec)try{await dict.stop()}catch(e){}ui.rec=null;
- if(!m.msgs.some(x=>x.who==='a')){ui.mock=null;renderMain();return}
+async function mockEnd(){const m=ui.mock;if(!m||m.status==='fb'||m.status==='done')return;const c=COURSE[m.day-1];if(ui.rec)try{await dict.stop()}catch(e){}ui.rec=null;
+ if(!m.msgs.some(x=>x.who==='a')){await stopRecorder(m);ui.mock=null;renderMain();return}
  m.status='fb';renderMain();try{tts&&tts.stop()}catch(e){}
- const tr=m.msgs.map(x=>`${x.who==='p'?'PROSPECT':'AGENT'+(x.typed?' (typed)':'')}: ${x.text}`).join('\n');
+ const blob=await stopRecorder(m);if(!m.dur)m.dur=Math.round((Date.now()-m.t0)/1000);m.blob=blob;
+ let f=null;
+ if(m.ai){const tr=m.msgs.map(x=>`${x.who==='p'?'PROSPECT':'AGENT'+(x.typed?' (typed)':'')}: ${x.text}`).join('\n');
  const prompt=`You are a pronunciation and delivery coach for outbound cold-call agents in training. Below is a practice call. AGENT lines are what speech recognition heard when the agent spoke; lines marked (typed) were typed, so judge only their wording, not pronunciation. Words that look misheard (wrong or odd words, missing endings, garbled phrases) are evidence of unclear pronunciation: infer what the agent most likely said.
 Today's lesson: Day ${c.n}, "${c.t}": ${c.goal}
 Call goal: ${c.mock.goal}
@@ -537,13 +606,24 @@ Return only JSON, no other text: {"score": integer, "summary": "one or two sente
 ${m.spoke?'':'Note: the agent typed every line, so set misheard to [] and say pronunciation was not assessed.'}
 TRANSCRIPT
 ${tr}`;
- let f=null;try{if(sample.json){f=await sample.json(prompt,{modelTier:'default'})}else{const r=await sample(prompt,{modelTier:'default'});const mm=String(r.text||'').match(/\{[\s\S]*\}/);f=mm?JSON.parse(mm[0]):null}}
- catch(e){try{const r=await sample(prompt,{modelTier:'default'});const mm=String(r.text||'').match(/\{[\s\S]*\}/);f=mm?JSON.parse(mm[0]):null}catch(e2){}}
- if(ui.mock!==m)return;
- if(!f||typeof f!=='object'){m.status='done';m.fb={score:0,summary:'Feedback could not be generated this time. Your call was still logged; try another call.',strengths:[],misheard:[],next:[]};renderMain();return}
- f={score:Math.max(0,Math.min(100,Math.round(+f.score||0))),summary:String(f.summary||''),strengths:(Array.isArray(f.strengths)?f.strengths:[]).slice(0,3).map(String),misheard:(Array.isArray(f.misheard)?f.misheard:[]).slice(0,5).map(x=>({heard:String(x&&x.heard||''),likely:String(x&&x.likely||''),tip:String(x&&x.tip||'')})),next:(Array.isArray(f.next)?f.next:[]).slice(0,3).map(String)};
- m.fb=f;m.status='done';renderMain();
- await saveProg(P=>{const d=P.days[c.n]=P.days[c.n]||{};d.mock={at:Date.now(),score:f.score,summary:f.summary,spoke:m.spoke,misheard:f.misheard};d.mocks=[d.mock,...(d.mocks||[])].slice(0,5)})}
+  try{if(sample.json){f=await sample.json(prompt,{modelTier:'default'})}else{const r=await sample(prompt,{modelTier:'default'});const mm=String(r.text||'').match(/\{[\s\S]*\}/);f=mm?JSON.parse(mm[0]):null}}
+  catch(e){try{const r=await sample(prompt,{modelTier:'default'});const mm=String(r.text||'').match(/\{[\s\S]*\}/);f=mm?JSON.parse(mm[0]):null}catch(e2){}}
+  if(ui.mock!==m)return;
+  f=f&&typeof f==='object'?{score:Math.max(0,Math.min(100,Math.round(+f.score||0))),summary:String(f.summary||''),strengths:(Array.isArray(f.strengths)?f.strengths:[]).slice(0,3).map(String),misheard:(Array.isArray(f.misheard)?f.misheard:[]).slice(0,5).map(x=>({heard:String(x&&x.heard||''),likely:String(x&&x.likely||''),tip:String(x&&x.tip||'')})),next:(Array.isArray(f.next)?f.next:[]).slice(0,3).map(String)}
+   :{score:0,summary:'Feedback could not be generated this time. Your call was still saved.',strengths:[],misheard:[],next:[],failed:true};
+  m.fb=f}
+ m.status='done';renderMain();
+ if(c.n===RECDAY)saveRecording(m);
+ await saveProg(P=>{const d=P.days[c.n]=P.days[c.n]||{};d.mock={at:Date.now(),score:f&&!f.failed?f.score:null,summary:f?f.summary:'Guided practice call completed.',spoke:m.spoke,misheard:f?f.misheard:[],guided:!m.ai};d.mocks=[d.mock,...(d.mocks||[])].slice(0,5)})}
+const blobB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(b)});
+async function saveRecording(m){if(m.upload==='saving'||m.upload==='saved')return;m.upload='saving';renderMain();
+ try{const b64=m.blob&&m.blob.size?await blobB64(m.blob):'';const CH=700000;const n=Math.ceil(b64.length/CH);
+  const rid=m.rid||(m.rid=('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)));
+  for(let i=0;i<n;i++)await col('recparts').doc(rid+'_'+i).set({rid,pid:sess.aid,i,d:b64.slice(i*CH,(i+1)*CH)});
+  await col('recordings').doc(rid).set({pid:sess.aid,pname:me().name||'',email:me().email||'',day:m.day,at:Date.now(),dur:m.dur||0,mode:m.ai?'ai':'guided',
+   transcript:m.msgs.map(x=>({who:x.who,text:String(x.text).slice(0,2000),typed:!!x.typed})),hasAudio:n>0,mime:m.blob?(m.blob.type||'audio/webm'):'',size:m.blob?m.blob.size:0,parts:n,score:m.fb&&!m.fb.failed?m.fb.score:null});
+  m.upload='saved'}catch(e){console.error(e);m.upload='failed'}
+ if(ui.mock===m)renderMain()}
 async function saveProg(fn,ok){const P=clone(prog(sess.aid));P.days=P.days||{};fn(P);P.pname=me().name||'';P.updatedAt=Date.now();return W(()=>col('progress').doc(sess.aid).set(P),ok)}
 
 /* ---------- test ---------- */
@@ -608,14 +688,14 @@ function agentRows(xs,n){if(!xs.length)return`<div class="empty">${n?'No agents 
 function adminTrainHTML(){const xs=agents().filter(p=>p.access&&p.access.training||S.progress[p.id]);
  return`<section class="card"><div><h2>Training progress</h2><p class="mute">Best test score for each day. A tick means the agent passed (80% or more). Click an agent for attempts and mock-call feedback.</p></div>
  ${xs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Agent</th>${COURSE.map(c=>`<th class="n">Day ${c.n}</th>`).join('')}<th class="n">Last mock call</th></tr></thead><tbody>${xs.map(p=>{const P=prog(p.id).days||{};const lm=COURSE.map(c=>P[c.n]&&P[c.n].mock).filter(Boolean).sort((a,b)=>b.at-a.at)[0];
-  return`<tr class="click" data-act="openProg" data-id="${esc(p.id)}"><td><b>${esc(p.name)}</b></td>${COURSE.map(c=>{const d=P[c.n]||{};return`<td class="n">${d.best!=null?`<span class="badge ${d.passed?'ok':'warn'}">${d.passed?'✓ ':''}${pct(d.best)}%</span>`:'<span class="mute">—</span>'}</td>`}).join('')}<td class="n">${lm?`${lm.score}/100 <span class="small mute">${esc(ago(lm.at))}</span>`:'<span class="mute">—</span>'}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">No agent has Training access yet. Turn it on in the Agents tab.</div>`}</section>`}
+  return`<tr class="click" data-act="openProg" data-id="${esc(p.id)}"><td><b>${esc(p.name)}</b></td>${COURSE.map(c=>{const d=P[c.n]||{};return`<td class="n">${d.best!=null?`<span class="badge ${d.passed?'ok':'warn'}">${d.passed?'✓ ':''}${pct(d.best)}%</span>`:'<span class="mute">—</span>'}</td>`}).join('')}<td class="n">${lm?`${lm.score!=null?lm.score+'/100':'Done'} <span class="small mute">${esc(ago(lm.at))}</span>`:'<span class="mute">—</span>'}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">No agent has Training access yet. Turn it on in the Agents tab.</div>`}</section>`}
 function progModal(id){const p=S.people[id];if(!p)return'';const P=prog(id).days||{};const c2=ui.confirm==='rp:'+id;
  return`<div class="row sp"><div><h2>${esc(p.name)}</h2><p class="mute small">${esc(p.email)} · ${passedCount(id)}/5 days passed</p></div><button class="btn sm ghost" data-act="closeModal">Close</button></div>
  <div class="row"><button class="sw" role="switch" aria-checked="${!!p.unlockAll}" data-act="unlockAll" data-id="${esc(id)}"><span class="trk"></span>Unlock all days without passing tests</button></div>
  ${COURSE.map(c=>{const d=P[c.n]||{};return`<div class="card soft"><div class="row sp"><h3>Day ${c.n} · ${esc(c.t)}</h3>${d.passed?`<span class="badge ok">Passed · ${pct(d.best)}%</span>`:d.best!=null?`<span class="badge warn">Best ${pct(d.best)}%</span>`:'<span class="badge">Not started</span>'}</div>
-  <p class="small">Guide ${d.guide?'✓':'—'} · Drills ${d.drills?'✓':'—'} · Mock call ${d.mock?d.mock.score+'/100':'—'} · Test attempts ${(d.tests||[]).length}</p>
+  <p class="small">Guide ${d.guide?'✓':'—'} · Drills ${d.drills?'✓':'—'} · Mock call ${d.mock?(d.mock.score!=null?d.mock.score+'/100':'done (guided)'):'—'} · Test attempts ${(d.tests||[]).length}</p>
   ${(d.tests||[]).length?`<p class="small mute">${d.tests.map(x=>`${pct(x.score)}% (${esc(ago(x.at))}, written ${x.mcq[0]}/${x.mcq[1]}${x.read[1]?`, read aloud ${pct(x.read[0]/x.read[1])}%`:', no read-aloud'})`).join(' · ')}</p>`:''}
-  ${d.mock?`<p class="small"><b>Mock call feedback:</b> ${esc(d.mock.summary)}${d.mock.spoke===false?' <span class="badge">Typed, not spoken</span>':''}</p>${(d.mock.misheard||[]).length?`<p class="small mute">Words to practise: ${d.mock.misheard.map(x=>esc(x.likely)).join(', ')}</p>`:''}`:''}</div>`}).join('')}
+  ${c.n===RECDAY?(()=>{const k=Object.values(S.recs).filter(r=>r.pid===id).length;return k?`<p class="small"><button class="btn sm link" style="padding:0" data-act="goRecs" data-id="${esc(id)}">${k} recorded call${k>1?'s':''}: open Call recordings</button></p>`:''})():''}${d.mock&&!d.mock.guided?`<p class="small"><b>Mock call feedback:</b> ${esc(d.mock.summary)}${d.mock.spoke===false?' <span class="badge">Typed, not spoken</span>':''}</p>${(d.mock.misheard||[]).length?`<p class="small mute">Words to practise: ${d.mock.misheard.map(x=>esc(x.likely)).join(', ')}</p>`:''}`:''}</div>`}).join('')}
  <div class="row">${c2?`<span class="small">Clear all of ${esc(p.name.split(' ')[0])}'s training progress?</span><button class="btn sm ghost danger" data-act="resetProg" data-id="${esc(id)}">Clear progress</button><button class="btn sm link" data-act="unconfirm">Cancel</button>`:`<button class="btn sm link danger" data-act="confirm" data-k="rp:${esc(id)}">Clear training progress</button>`}</div>`}
 function adminTsHTML(){const w=ui.aweek;const es=tsList().filter(e=>e.wk===w);const by={};es.forEach(e=>(by[e.pid]=by[e.pid]||[]).push(e));
  const ids=Object.keys(by).sort((a,b)=>(S.people[a]?.name||by[a][0].pname||'').localeCompare(S.people[b]?.name||by[b][0].pname||''));const tot=es.reduce((s,e)=>s+(+e.hours||0),0);
@@ -628,12 +708,31 @@ function adminTsHTML(){const w=ui.aweek;const es=tsList().filter(e=>e.wk===w);co
 function tsModal(id){const es=tsList().filter(e=>e.pid===id&&e.wk===ui.aweek).sort((a,b)=>(a.date+a.timeIn).localeCompare(b.date+b.timeIn));const nm=S.people[id]?.name||es[0]?.pname||'';
  return`<div class="row sp"><div><h2>${esc(nm)}</h2><p class="mute small">${fmtWk(ui.aweek)} · ${hrs(es.reduce((s,e)=>s+(+e.hours||0),0))}</p></div><button class="btn sm ghost" data-act="closeModal">Close</button></div>
  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Work type</th><th>Time in</th><th>Time out</th><th class="n">Break</th><th class="n">Hours</th></tr></thead><tbody>${es.map(e=>`<tr><td class="nowrap">${fmtD(e.date)}</td><td>${esc(e.task)}${e.notes?`<br><span class="small mute">${esc(e.notes)}</span>`:''}</td><td>${fmtT(e.timeIn)}</td><td>${fmtT(e.timeOut)}</td><td class="n">${+e.breakMin||0} min</td><td class="n"><b>${hrs(e.hours)}</b></td></tr>`).join('')}</tbody></table></div>`}
+const fmtDur=s=>{s=+s||0;return`${Math.floor(s/60)}:${pad(s%60)}`};
+const recList=()=>Object.entries(S.recs).map(([id,r])=>({id,...r})).sort((a,b)=>(b.at||0)-(a.at||0));
+function adminRecHTML(){const xs=recList().filter(r=>!ui.recFor||r.pid===ui.recFor);const who=ui.recFor&&(S.people[ui.recFor]?.name||xs[0]?.pname);
+ return`<section class="card"><div class="row sp"><div><h2>Call recordings</h2><p class="mute">Day 5 mock calls, saved when the agent ends the call. Listen here, or download the audio and the transcript.</p></div>${ui.recFor?`<button class="btn sm ghost" data-act="recAll">Show all agents</button>`:''}</div>
+ ${who?`<p class="small">Showing calls by <b>${esc(who)}</b></p>`:''}
+ ${xs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Agent</th><th>Date</th><th class="n">Length</th><th>Call type</th><th class="n">AI score</th><th class="n">Actions</th></tr></thead><tbody>${xs.map(r=>{const c=ui.confirm==='rec:'+r.id;
+  return`<tr><td><b>${esc(r.pname)}</b><br><span class="small mute">${esc(r.email||'')}</span></td><td class="nowrap">${esc(fmtDY(ds(new Date(r.at))))}<br><span class="small mute">${esc(new Date(r.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))}</span></td><td class="n">${fmtDur(r.dur)}</td>
+  <td>${r.mode==='ai'?'AI prospect':'Guided script'}<br><span class="small mute">${r.hasAudio?'Audio + transcript':'Transcript only'}</span></td><td class="n">${r.score!=null?r.score+'/100':'—'}</td>
+  <td class="n"><div class="row" style="justify-content:flex-end;gap:2px">${c?`<span class="small">Delete this recording?</span><button class="btn sm link danger" data-act="recDel" data-id="${esc(r.id)}">Delete</button><button class="btn sm link" data-act="unconfirm">Cancel</button>`:
+   `${r.hasAudio?`<button class="btn sm ghost" data-act="recPlay" data-id="${esc(r.id)}"${ui.audBusy===r.id?' disabled':''}>${ui.audBusy===r.id?'Loading…':'Listen'}</button><button class="btn sm link" data-act="recDlA" data-id="${esc(r.id)}">Audio</button>`:''}<button class="btn sm link" data-act="recDlT" data-id="${esc(r.id)}">Transcript</button><button class="btn sm link" data-act="recView" data-id="${esc(r.id)}">View</button><button class="btn sm link danger" data-act="confirm" data-k="rec:${esc(r.id)}">Delete</button>`}</div></td></tr>
+  ${ui.aud[r.id]&&ui.playing===r.id?`<tr><td colspan="6"><audio controls autoplay src="${ui.aud[r.id]}" style="width:100%"></audio></td></tr>`:''}`}).join('')}</tbody></table></div>`:`<div class="empty">No recorded calls yet. Day 5 mock calls appear here when an agent finishes one.</div>`}</section>`}
+function recText(r){const M=COURSE[(r.day||5)-1].mock;const L=[`Virtual Prime Portal: Day ${r.day} mock call`,`Agent: ${r.pname}${r.email?' ('+r.email+')':''}`,`Date: ${new Date(r.at).toLocaleString('en-US')}`,`Length: ${fmtDur(r.dur)}`,`Call type: ${r.mode==='ai'?'AI prospect':'Guided script'}${r.score!=null?` · AI score ${r.score}/100`:''}`,'',`Agent lines are what speech recognition heard.`,''];
+ (r.transcript||[]).forEach(x=>L.push(`${x.who==='p'?M.name:'Agent'+(x.typed?' (typed)':'')}: ${x.text}`));return L.join('\n')}
+const recName=(r,ext)=>`VirtualPrime-Day${r.day}-${String(r.pname||'agent').replace(/[^A-Za-z0-9]+/g,'-')}-${ds(new Date(r.at))}.${ext}`;
+async function recAudio(id){if(ui.aud[id])return ui.aud[id];const r=S.recs[id];const q=await col('recparts').where('rid','==',id).get();const ps=q.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i);
+ if(!ps.length)throw new Error('missing');const bin=atob(ps.map(p=>p.d).join(''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const b=new Blob([u],{type:r.mime||'audio/webm'});ui.audBlob=ui.audBlob||{};ui.audBlob[id]=b;return ui.aud[id]=URL.createObjectURL(b)}
+async function saveFile(filename,data){if(window.claude){if(!dls){toast('Downloads are not available in this view.');return}try{await dls.save({filename,data})}catch(e){if(e&&e.code!=='declined')toast(e&&e.code==='rejected_extension'?'This file type cannot be downloaded here.':'Could not download the file.')}return}
+ const b=data instanceof Blob?data:new Blob([data],{type:'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 function bellHTML(){const ns=Object.entries(S.notes).map(([id,n])=>({id,...n})).sort((a,b)=>b.at-a.at);
  return`<div class="card notes" role="dialog" aria-label="Notifications"><div class="row sp"><h3>Notifications</h3>${ns.some(n=>!n.read)?'<button class="btn sm link" data-act="readAll">Mark all read</button>':''}</div>
  ${ns.length?ns.map(n=>`<button class="note${n.read?'':' unread'}" data-act="openNote" data-id="${esc(n.id)}"><b>${esc(n.text)}</b><span class="small mute">${esc(ago(n.at))}${n.kind==='reset'?' · Reset their password in Agents':''}</span></button>`).join(''):'<p class="mute small">Nothing new.</p>'}</div>`}
 function renderModal(){const el=$('#modal');const m=ui.modal;if(!m){el.innerHTML='';return}
  let h='';if(m.k==='temp'){const p=S.people[m.id]||{};h=`<div class="row sp"><h2>Temporary password</h2><button class="btn sm ghost" data-act="closeModal">Close</button></div><p>Give this temporary password to <b>${esc(p.name||'')}</b> (${esc(p.email||'')}). They sign in with it and are asked to choose a new one.</p><div class="temp" id="tempPw">${esc(m.pw)}</div><div class="row"><button class="btn acc" data-act="copyPw">Copy password</button></div><p class="small mute">It is shown only once. If it gets lost, reset again.</p>`}
- else if(m.k==='prog')h=progModal(m.id);else if(m.k==='ts')h=tsModal(m.id);
+ else if(m.k==='prog')h=progModal(m.id);else if(m.k==='rec'){const r=S.recs[m.id];h=r?`<div class="row sp"><div><h2>${esc(r.pname)}: Day ${r.day} call</h2><p class="mute small">${esc(new Date(r.at).toLocaleString('en-US'))} · ${fmtDur(r.dur)}</p></div><button class="btn sm ghost" data-act="closeModal">Close</button></div><div class="chat" style="max-height:60vh">${(r.transcript||[]).map(x=>`<div class="msg ${x.who==='p'?'p':'a'}"><b>${x.who==='p'?esc(COURSE[(r.day||5)-1].mock.name):'Agent'+(x.typed?' (typed)':'')}</b>${esc(x.text)}</div>`).join('')}</div>`:''}else if(m.k==='ts')h=tsModal(m.id);
  el.innerHTML=`<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true">${h}</div></div>`}
 
 /* ---------- actions ---------- */
@@ -670,11 +769,19 @@ const ACT={
  resetPw:async d=>{const p=S.people[d.id];if(!p)return;if(fbAuth){try{await fbAuth.sendPasswordResetEmail(p.email);toast(`Password reset link emailed to ${p.email}`)}catch(e){toast(authMsg(e))}return}const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=crypto.getRandomValues(new Uint8Array(6));const pw='VP-'+[...r].map(x=>A[x%A.length]).join('');
   const h=await pwHash(p.email,pw);if(await W(()=>col('people').doc(d.id).update({pw:h,mustChange:true,resetRequestedAt:0}))){ui.modal={k:'temp',id:d.id,pw};renderModal()}},
  copyPw:async()=>{try{await navigator.clipboard.writeText(ui.modal.pw);toast('Copied')}catch(e){toast('Copy failed: select the password and copy it.')}},
- rmAgent:async d=>{ui.confirm='';const nm=S.people[d.id]?.name||'Agent';const ok=await W(async()=>{for(const c of['timesheets','notes']){const q=await col(c).where('pid','==',d.id).get();for(const x of q.docs)await col(c).doc(x.id).delete()}
+ rmAgent:async d=>{ui.confirm='';const nm=S.people[d.id]?.name||'Agent';const ok=await W(async()=>{for(const c of['timesheets','notes','recparts','recordings']){const q=await col(c).where('pid','==',d.id).get();for(const x of q.docs)await col(c).doc(x.id).delete()}
    await col('progress').doc(d.id).delete();const p=S.people[d.id]||{};
    if(fbAuth)await col('people').doc(d.id).set({role:'agent',name:p.name||'',email:p.email||'',createdAt:p.createdAt||0,access:{training:false,timesheet:false},removed:true,removedAt:Date.now()});else await col('people').doc(d.id).delete()},fbAuth?`${nm} was removed and can no longer use the portal`:`${nm} was removed`);if(!ok)renderMain()},
  resetProg:async d=>{ui.confirm='';await W(()=>col('progress').doc(d.id).delete(),'Training progress cleared')},
  openProg:d=>{ui.confirm='';ui.modal={k:'prog',id:d.id};renderModal()},openTs:d=>{ui.modal={k:'ts',id:d.id};renderModal()},
+ mockSaid:()=>mockSend('(said the line out loud)',false),
+ recRetry:()=>{if(ui.mock){ui.mock.upload='';saveRecording(ui.mock)}},
+ goRecs:d=>{ui.modal=null;ui.recFor=d.id;ui.atab='recordings';render()},recAll:()=>{ui.recFor='';renderMain()},
+ recPlay:async d=>{if(ui.playing===d.id&&ui.aud[d.id]){ui.playing='';renderMain();return}ui.audBusy=d.id;renderMain();try{await recAudio(d.id);ui.playing=d.id}catch(e){toast('Could not load this recording.')}ui.audBusy='';renderMain()},
+ recDlA:async d=>{const r=S.recs[d.id];if(!r)return;try{await recAudio(d.id);await saveFile(recName(r,/mp4/.test(r.mime)?'m4a':'webm'),ui.audBlob[d.id])}catch(e){toast('Could not load this recording.')}},
+ recDlT:d=>{const r=S.recs[d.id];if(r)saveFile(recName(r,'txt'),recText(r))},
+ recView:d=>{ui.modal={k:'rec',id:d.id};renderModal()},
+ recDel:async d=>{ui.confirm='';const q=await col('recparts').where('rid','==',d.id).get().catch(()=>({docs:[]}));await W(async()=>{for(const x of q.docs)await col('recparts').doc(x.id).delete();await col('recordings').doc(d.id).delete()},'Recording deleted')},
  closeModal:()=>{ui.modal=null;ui.confirm='';renderModal()},
  overlay:(d,el,e)=>{if(e.target===el){ui.modal=null;renderModal()}}
 };
@@ -691,9 +798,9 @@ window.addEventListener('hashchange',render);
 /* ---------- data ---------- */
 const R={},GOT=new Set(),SUBS={};
 function derive(){const mg=pre=>Object.assign({},...Object.keys(R).filter(k=>k.startsWith(pre)).map(k=>R[k]));
- S.people=R.people||R.me||{};S.progress=R.progress||R.myprog||{};S.ts=mg('ts:');S.notes=R.notes||{}}
+ S.people=R.people||R.me||{};S.progress=R.progress||R.myprog||{};S.ts=mg('ts:');S.notes=R.notes||{};S.recs=R.recs||{}}
 function needs(){const n={};if(!db)return n;
- if(sess.mode==='admin'&&sess.admin){n.people=()=>col('people');n.progress=()=>col('progress');n.notes=()=>col('notes').orderBy('at','desc').limit(40);n['ts:'+ui.aweek]=()=>col('timesheets').where('wk','==',ui.aweek)}
+ if(sess.mode==='admin'&&sess.admin){n.people=()=>col('people');n.progress=()=>col('progress');n.notes=()=>col('notes').orderBy('at','desc').limit(40);n['ts:'+ui.aweek]=()=>col('timesheets').where('wk','==',ui.aweek);n.recs=()=>col('recordings').orderBy('at','desc').limit(200)}
  else if(sess.mode==='agent'&&sess.aid){const a=sess.aid;n.me=()=>col('people').doc(a);n.myprog=()=>col('progress').doc(a);n['ts:'+a+'|'+ui.fweek]=()=>fbAuth?col('timesheets').where('pid','==',a).where('wk','==',ui.fweek):col('timesheets').where('pw','==',a+'|'+ui.fweek)}
  return n}
 let loadTimer=null;
@@ -723,7 +830,7 @@ function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
   stop(){return new Promise(ok=>{if(!r)return ok();stopOk=ok;try{r.stop()}catch(e){ok()}})},onPartial(f){h.p=f},onFinal(f){h.f=f},onState(f){h.s=f}}}
 (async()=>{loaded=false;const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
  const cfg=window.VP_FIREBASE_CONFIG;const useFb=!!(cfg&&cfg.apiKey&&cfg.projectId);
- let fbr=null;[fbr,tts,dict,sample]=await Promise.all([useFb?firebaseInit(cfg).catch(e=>{console.error(e);return null}):use('db').then(d=>({db:d})),use('tts'),use('dictation'),use('sample')]);
+ let fbr=null;[fbr,tts,dict,sample,dls]=await Promise.all([useFb?firebaseInit(cfg).catch(e=>{console.error(e);return null}):use('db').then(d=>({db:d})),use('tts'),use('dictation'),use('sample'),use('downloads')]);
  db=fbr&&fbr.db||null;fbAuth=fbr&&fbr.auth||null;
  if(fbAuth)await new Promise(ok=>{let first=true;fbAuth.onAuthStateChanged(async u=>{await onAuth(u);if(first){first=false;ok()}else render()})});
  if(!window.claude){tts=tts||webTts();dict=dict||webDict()}

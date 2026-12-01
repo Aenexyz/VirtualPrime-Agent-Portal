@@ -8,7 +8,7 @@ Live at **https://portal.virtualprime.link** (GitHub Pages + Firebase).
 
 **Agents**
 - Create an account with email and password; sign in; reset a forgotten password by email.
-- Training (when an admin turns it on): five days, about 1–2 hours each. Each day has a guide with listen buttons, speaking drills scored by speech recognition, a mock cold call, and an end-of-day test (80% to pass). Passing a day unlocks the next.
+- Training (when an admin turns it on): five days, about 1–2 hours each. Each day has a guide with listen buttons, speaking drills scored by speech recognition, a mock cold call with the day's call script shown beside it, and an end-of-day test (80% to pass). Passing a day unlocks the next.
 - Timesheet (when an admin turns it on): log shifts with time in, time out and breaks; weekly view with edit and remove.
 
 **Admins** (click "Admin sign-in", or add `#admin` to the address)
@@ -16,6 +16,7 @@ Live at **https://portal.virtualprime.link** (GitHub Pages + Firebase).
 - Email an agent a password reset link, or remove an agent and their data.
 - Training progress per day, test attempts and mock-call feedback; unlock all days for an agent.
 - Weekly timesheets for all agents; notifications for new sign-ups.
+- Call recordings: every Day 5 mock call is saved; listen, download the audio (.webm) and transcript (.txt), or delete.
 
 ## Course outline
 
@@ -37,7 +38,8 @@ The course content lives in the `COURSE` array near the top of the script in `in
 | Data | Firestore, protected by `firestore.rules` | Claude storage |
 | Listen buttons | Browser voice | Claude voice |
 | Speaking drills and read-aloud test | Browser speech recognition (Chrome or Edge) | Claude dictation |
-| AI mock call and feedback | **Not available**: needs a server with an AI API key | Claude |
+| Mock call | Guided call: the prospect follows the day's script | AI prospect that reacts to what the agent says, plus feedback |
+| Day 5 call recording | Microphone audio + transcript | Transcript only (the microphone cannot be recorded on claude.ai) |
 
 ## One-time Firebase setup
 
@@ -64,7 +66,7 @@ Repeat for each extra admin.
 
 1. Repo **Settings → Pages** → Source: Deploy from a branch → `main` / root → Save.
 2. Under **Custom domain**, enter `portal.virtualprime.link` (the `CNAME` file already holds it) → Save.
-3. At your domain registrar, add a DNS record: type `CNAME`, name `portal`, value `aenexyz.github.io`.
+3. In **Cloudflare** (virtualprime.link's DNS) → DNS → Records → Add record: type `CNAME`, name `portal`, target `aenexyz.github.io`, **Proxy status: DNS only** (grey cloud). The orange-cloud proxy stops GitHub from issuing the HTTPS certificate.
 4. When GitHub shows the DNS check as successful, tick **Enforce HTTPS**. DNS can take up to a day to take effect.
 
 ## Security
@@ -72,5 +74,6 @@ Repeat for each extra admin.
 - Passwords are handled by Firebase Authentication; the portal never sees or stores them.
 - `firestore.rules` enforce access on Firebase's servers: agents read and write only their own records, an agent cannot give themselves access, and only admins can change access, see other agents, or remove agents.
 - Removing an agent deletes their training and timesheet data and blocks the account. To delete their login completely, also delete them under Authentication → Users.
+- Day 5 recordings are stored in Firestore (audio split into pieces under the 1 MB document limit), so no paid Firebase Storage plan is needed. Only admins can list, play or download them. A recording stops after 20 minutes.
 - Known limit: test scores are worked out in the agent's browser, so a technical agent could edit their *own* training record. Making scores tamper-proof would need server-side grading (Firebase Cloud Functions).
 - The `ADMINS` hash in `index.html` is used only by the copy on claude.ai, not by the Firebase site.
