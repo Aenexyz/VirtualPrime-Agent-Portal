@@ -25,7 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px;width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
 textarea{min-height:80px;resize:vertical}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-label.f{display:grid;gap:6px;font-weight:600;font-size:14px}label.f small{font-weight:400;color:var(--mute)}
+label.f,div.f{display:grid;gap:6px;font-weight:600;font-size:14px}label.f small,div.f small{font-weight:400;color:var(--mute)}
 .req::after{content:" *";color:var(--accInk)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn.ghost:hover{border-color:var(--ink)}
@@ -120,6 +120,23 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
 .sline{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--panel)}.sline.you{background:var(--accBg)}.sline p{margin:0}
 .swho{font-weight:700;font-size:13px;padding-top:2px}details summary{cursor:pointer;min-height:32px}
 @media(max-width:600px){.sline{grid-template-columns:minmax(0,1fr) auto}.swho{grid-column:1/-1}}
+/* profile */
+.lcard.wide{width:min(680px,100%)}.pgrp{display:grid;gap:10px;padding-top:6px}.pgrp h3{font-size:15px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{position:relative;display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border:1.5px solid var(--line);border-radius:99px;cursor:pointer;font-size:14px;font-weight:500}
+.chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none}.chip:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}.chip:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.lform .chip{border-color:#2b3d6e;color:#dbe5ff}.lform select,.lform textarea{background:#0a1226;border-color:#2b3d6e;color:#eef3ff}.lform small,.lform .mute{color:#a9b8da}.lform h3{color:#9fbcff}
+.pform{display:grid;gap:16px}.lform input,.lform select{color-scheme:dark}.pgrp:has(input[name=bpo][value=no]:checked) .bpoq{display:none}[data-act=copySum]{justify-self:start}
+.pf{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
+.pfhead{background:linear-gradient(120deg,#0c1427,#16306e);color:#eef3ff;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
+.pfav{width:84px;height:84px;border-radius:50%;background:#1b2f66;display:grid;place-items:center;font:800 30px Montserrat;color:#cfe0ff;box-shadow:0 0 0 3px rgba(96,146,255,.45),0 0 22px rgba(96,146,255,.35)}
+.pfid h1{font-size:clamp(24px,3.4vw,34px)}.pfline{color:#b8c6e8;margin:4px 0}.pfcon{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:#dbe5ff;margin:0}
+.pfbody{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;padding:clamp(18px,3vw,28px)}.pfcol{display:grid;gap:22px;align-content:start}.pfcol section{display:grid;gap:8px}.pfcol h3{font-size:13px;color:var(--accInk);font-family:Inter;font-weight:700;letter-spacing:.02em}.pfcol p{margin:0}
+.pfq{border-left:3px solid var(--acc);padding-left:12px;font-style:italic}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{padding:5px 11px;border-radius:99px;background:var(--accBg);color:var(--accInk);font-size:14px;font-weight:600}.tag.t2{background:var(--panel);color:var(--ink);font-weight:500}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.wk span{text-align:center;padding:7px 0;border-radius:8px;font-size:13px;font-weight:600;background:var(--panel);color:var(--mute)}.wk span.on{background:var(--acc);color:#fff}
+.tdays{display:grid;gap:6px}.tdays div{display:grid;grid-template-columns:52px 52px minmax(0,1fr);gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel);font-size:14px}.tdays div.ok{background:var(--okBg)}.tdays b{text-align:right}.tdays small{color:var(--mute)}
+@media(max-width:760px){.pfhead{grid-template-columns:auto minmax(0,1fr)}.pfbadge{grid-column:1/-1}.pfbody{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
 /* call layout */
 .callwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}.cmain{display:grid;gap:16px}
 .sside{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}.sside .sline{grid-template-columns:minmax(0,1fr) auto;background:var(--bg)}.sside .sline.you{background:var(--accBg)}.sside .swho{grid-column:1/-1}
@@ -424,7 +441,7 @@ function render(){sync();const v=view();lastView=v;const app=$('#app');
  if(v==='setup'||v==='removed'){app.innerHTML=`<div class="login"><div class="lcard"><div class="glow"><img src="${LOGO}" alt="Virtual Prime"></div><div class="lform" style="text-align:center">${v==='setup'?'<p>Setting up your account…</p><p class="small mute">If this takes more than a few seconds, sign out and sign in again.</p>':'<h2>Your account was removed</h2><p class="small mute">Contact your Virtual Prime admin if you think this is a mistake.</p>'}<button class="btn ghost" style="color:#eef3ff" data-act="signout">Sign out</button></div></div></div>`;return}
  let tabs=[];
  if(v==='admin')tabs=[['agents','Agents'],['training','Training progress'],['timesheets','Timesheets'],['recordings','Call recordings']];
- else{const ac=me().access||{};if(ac.training)tabs.push(['training','Training']);if(ac.timesheet)tabs.push(['timesheet','Timesheet']);if(!tabs.some(t=>t[0]===ui.tab))ui.tab=tabs[0]?tabs[0][0]:''}
+ else{const ac=me().access||{};tabs.push(['profile','Profile']);if(ac.training)tabs.push(['training','Training']);if(ac.timesheet)tabs.push(['timesheet','Timesheet']);if(!tabs.some(t=>t[0]===ui.tab))ui.tab=ac.training?'training':'profile'}
  const cur=v==='admin'?ui.atab:ui.tab;
  app.innerHTML=header(v)+(tabs.length>1||v==='admin'?`<nav class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-act="tab" data-k="${k}" aria-selected="${k===cur}">${l}</button>`).join('')}</nav>`:'')+`<main id="main"></main><div id="bellBox"></div>`;
  renderMain()}
@@ -433,7 +450,7 @@ function renderMain(){const el=$('#main');if(!el)return;const a=document.activeE
  if(a&&el.contains(a)&&a.matches('input,select,textarea')&&!a.matches('[type=radio],[type=checkbox]')){stale=true;return}stale=false;
  const v=lastView;let h='';
  if(v==='admin')h=ui.atab==='agents'?adminAgentsHTML():ui.atab==='training'?adminTrainHTML():ui.atab==='recordings'?adminRecHTML():adminTsHTML();
- else if(v==='agent'){if(!ui.tab)h=waitHTML();else if(ui.tab==='training')h=ui.day?dayHTML():courseHTML();else h=tsFormHTML()+tsListHTML()}
+ else if(v==='agent'){if(ui.tab==='profile')h=profTabHTML();else if(ui.tab==='training')h=ui.day?dayHTML():courseHTML();else h=tsFormHTML()+tsListHTML()}
  el.innerHTML=h;if(ui.mock){const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight}
  const bn=$('#bellN');if(bn){const u=Object.values(S.notes).filter(n=>!n.read).length;bn.hidden=!u;bn.textContent=u}
  const bb=$('#bellBox');if(bb)bb.innerHTML=ui.bellOpen?bellHTML():'';
@@ -444,20 +461,21 @@ function header(v){const label=v==='admin'?'Admin':'Agent';const name=v==='admin
  <div class="who"><span class="pill">${label} · ${esc(name||'')}</span>${v==='admin'?`<button class="btn sm bell" data-act="bell" aria-label="Notifications">Notifications<i id="bellN"${u?'':' hidden'}>${u}</i></button>`:''}
  <button class="btn sm" data-act="signout">Sign out</button></div></header>`}
 
-function loginHTML(v){const adm=v==='adminLogin';const m=adm?'admin':ui.loginMode;const cr=m==='create',fg=m==='forgot',np=m==='newpw';
+function loginHTML(v){const adm=v==='adminLogin';const m=adm?'admin':ui.loginMode;const cr=m==='create',c2=m==='create2',fg=m==='forgot',np=m==='newpw';const su=ui.su||{};
  const fields=adm?`<label class="f"><span class="req">${fbAuth?'Email':'Username'}</span><input name="${fbAuth?'email':'user'}" ${fbAuth?'type="email"':''} required autocomplete="username" autocapitalize="off" spellcheck="false"></label><label class="f"><span class="req">Password</span><input name="pass" type="password" required autocomplete="current-password"></label>`
  :fg?(ui.resetSent?'':`<label class="f"><span class="req">Email</span><input name="email" type="email" required autocomplete="email"></label>`)
  :np?`<label class="f"><span class="req">New password</span><input name="pass" type="password" required minlength="6" autocomplete="new-password"><small>At least 6 characters.</small></label><label class="f"><span class="req">Confirm new password</span><input name="pass2" type="password" required minlength="6" autocomplete="new-password"></label>`
- :`${cr?`<label class="f"><span class="req">Full name</span><input name="name" required autocomplete="name"></label>`:''}<label class="f"><span class="req">Email</span><input name="email" type="email" required autocomplete="email"></label>
+ :c2?`<p class="small mute" style="margin:0">Step 2 of 2 · About you</p>${profFields(su.prof||{},true)}`
+ :`${cr?`<p class="small mute" style="margin:0">Step 1 of 2 · Your account</p><label class="f"><span class="req">Full name</span><input name="name" required autocomplete="name" value="${esc(su.name)}"></label>`:''}<label class="f"><span class="req">Email</span><input name="email" type="email" required autocomplete="email" value="${cr?esc(su.email):''}"></label>
  <label class="f"><span class="req">${cr?'Create a password':'Password'}</span><input name="pass" type="password" required minlength="6" autocomplete="${cr?'new-password':'current-password'}">${cr?'<small>At least 6 characters.</small>':''}</label>
  ${cr?`<label class="f"><span class="req">Confirm password</span><input name="pass2" type="password" required minlength="6" autocomplete="new-password"></label>`:''}`;
- const title=adm?['Admin sign-in','Manage agents, access, training results and timesheets.']:fg?['Reset your password',fbAuth?'Enter the email you sign in with and we will email you a link to choose a new password.':'Enter the email you sign in with. Your admin will give you a temporary password.']:np?['Choose a new password',`Hi ${esc(ui.pending&&ui.pending.name||'')}, you signed in with a temporary password. Choose your own to continue.`]:cr?['Create your agent account','Your admin will give you access to Training and Timesheet.']:['Welcome to Virtual Prime','Sign in to your agent account for training and timesheets.'];
- return`<div class="login"><div class="lcard"><div class="glow"><img src="${LOGO}" alt="Virtual Prime"></div>
+ const title=adm?['Admin sign-in','Manage agents, access, training results and timesheets.']:fg?['Reset your password',fbAuth?'Enter the email you sign in with and we will email you a link to choose a new password.':'Enter the email you sign in with. Your admin will give you a temporary password.']:np?['Choose a new password',`Hi ${esc(ui.pending&&ui.pending.name||'')}, you signed in with a temporary password. Choose your own to continue.`]:cr?['Create your agent account','Two quick steps: your account, then a few questions for your portfolio.']:c2?['Tell us about you','Your answers build your agent portfolio. You can edit them later.']:['Welcome to Virtual Prime','Sign in to your agent account for training and timesheets.'];
+ return`<div class="login"><div class="lcard${c2?' wide':''}"><div class="glow"><img src="${LOGO}" alt="Virtual Prime"></div>
  <div><h1>${title[0]}</h1><p class="mute">${title[1]}</p></div>
  ${fg&&ui.resetSent?`<div class="lform" role="status"><b>${fbAuth?'Check your email':'Request sent'}</b><p class="small mute">${fbAuth?'If an account uses that email, a reset link is on its way. It can take a minute; check your spam folder too.':'Your admin has been notified. Once they give you a temporary password, sign in with it and choose a new one.'}</p><button class="btn ghost" style="color:#eef3ff" data-act="loginMode" data-k="signin">Back to sign in</button></div>`:
  `<form class="lform" id="loginForm" data-adm="${adm?1:''}" data-mode="${adm?'admin':m}">${fields}<p class="err" id="loginErr" role="alert">${esc(ui.loginErr||'')}</p>
- <button class="btn acc" type="submit">${adm?'Sign in as admin':cr?'Create account':fg?'Request password reset':np?'Save and continue':'Sign in'}</button>
- ${adm?'':(fg||np)?`<p class="small mute" style="text-align:center"><button type="button" class="btn link" data-act="loginMode" data-k="signin">Back to sign in</button></p>`:cr?`<p class="small mute" style="text-align:center">Already have an account? <button type="button" class="btn link" data-act="loginMode" data-k="signin">Sign in</button></p>`:`<p class="small mute" style="text-align:center">New agent? <button type="button" class="btn link" data-act="loginMode" data-k="create">Create an account</button><br><button type="button" class="btn link" data-act="loginMode" data-k="forgot">Forgot your password?</button></p>`}</form>`}
+ ${c2?'<div class="row"><button type="button" class="btn ghost" style="color:#eef3ff" data-act="suBack">Back</button></div>':''}<button class="btn acc" type="submit">${adm?'Sign in as admin':cr?'Next: about you':c2?'Create account':fg?'Request password reset':np?'Save and continue':'Sign in'}</button>
+ ${adm?'':(fg||np)?`<p class="small mute" style="text-align:center"><button type="button" class="btn link" data-act="loginMode" data-k="signin">Back to sign in</button></p>`:(cr||c2)?`<p class="small mute" style="text-align:center">Already have an account? <button type="button" class="btn link" data-act="loginMode" data-k="signin">Sign in</button></p>`:`<p class="small mute" style="text-align:center">New agent? <button type="button" class="btn link" data-act="loginMode" data-k="create">Create an account</button><br><button type="button" class="btn link" data-act="loginMode" data-k="forgot">Forgot your password?</button></p>`}</form>`}
  <p class="small">${adm?`<button class="btn link" style="color:#9fbcff" data-act="leaveAdmin">Back to agent sign-in</button>`:`<a href="#admin" style="color:#9fbcff">Admin sign-in</a>`}</p></div></div>`}
 
 const AUTHMSG={'auth/invalid-credential':'Incorrect email or password.','auth/invalid-login-credentials':'Incorrect email or password.','auth/wrong-password':'Incorrect email or password.','auth/user-not-found':'Incorrect email or password.','auth/invalid-email':'Enter a valid email address.','auth/email-already-in-use':'An account with this email already exists. Sign in instead.','auth/weak-password':'Choose a stronger password (at least 6 characters).','auth/too-many-requests':'Too many attempts. Wait a few minutes, or reset your password.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/user-disabled':'This account has been turned off. Contact your admin.'};
@@ -469,7 +487,7 @@ async function fbLogin(fd,mode,form,fail){const email=String(fd.email||'').trim(
  if(btn)btn.disabled=true;
  try{if(mode==='create'){const name=String(fd.name||'').trim();if(!name)return fail('Enter your full name.');if(pass!==String(fd.pass2||''))return fail('The two passwords do not match.');
    const cr=await fbAuth.createUserWithEmailAndPassword(email,pass);const u=cr.user;
-   await db.collection('people').doc(u.uid).set({role:'agent',name,email:u.email,createdAt:Date.now(),access:{training:false,timesheet:false}});
+   await db.collection('people').doc(u.uid).set({role:'agent',name,email:u.email,createdAt:Date.now(),access:{training:true,timesheet:false}});
    try{await db.collection('notes').add({kind:'signup',pid:u.uid,text:`${name} created an agent account`,at:Date.now(),read:false})}catch(e){}
    ui.loginMode='signin';return}
   const cr=await fbAuth.signInWithEmailAndPassword(email,pass);
@@ -480,7 +498,23 @@ async function fbLogin(fd,mode,form,fail){const email=String(fd.email||'').trim(
 async function onAuth(u){if(!u){if(sess.mode){sess={};saveSess()}return}
  let adm=null;try{const d=await db.collection('admins').doc(u.uid).get();if(d.exists)adm=d.data()||{}}catch(e){console.error(e)}
  if(adm){sess={mode:'admin',admin:{name:adm.name||u.email}};if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)}else sess={mode:'agent',aid:u.uid};saveSess()}
+async function createAccount(form,fail){const su=ui.su||{};if(!su.email||!su.pass){ui.loginMode='create';render();return}const btn=form.querySelector('button[type=submit]');if(btn)btn.disabled=true;
+ const doc=u=>({role:'agent',name:su.name,email:u,createdAt:Date.now(),access:{training:true,timesheet:false},...su.prof,profileAt:Date.now()});
+ try{if(fbAuth){const cr=await fbAuth.createUserWithEmailAndPassword(su.email,su.pass);const u=cr.user;await db.collection('people').doc(u.uid).set(doc(u.email));
+   try{await db.collection('notes').add({kind:'signup',pid:u.uid,text:`${su.name} created an agent account`,at:Date.now(),read:false})}catch(e){}
+   ui.su=null;ui.loginMode='signin';ui.tab='training';return}
+  const id='a_'+slug(su.email);const ex=await col('people').doc(id).get();if(ex.exists){ui.loginMode='create';render();return fail('An account with this email already exists. Sign in instead.')}
+  const h=await pwHash(su.email,su.pass);if(!await W(()=>col('people').doc(id).set({...doc(su.email),pw:h,mustChange:false})))return;
+  await W(()=>col('notes').add({kind:'signup',pid:id,text:`${su.name} created an agent account`,at:Date.now(),read:false}));
+  ui.su=null;ui.loginMode='signin';sess={mode:'agent',aid:id};saveSess();ui.tab='training';ui.day=0;render()}
+ catch(e){console.error(e);if(e&&e.code==='auth/email-already-in-use'){ui.loginMode='create';render()}fail(e&&e.code&&String(e.code).startsWith('auth/')?authMsg(e):'Could not create the account. Check your connection and try again.')}
+ finally{if(btn&&document.contains(btn))btn.disabled=false}}
 async function login(form){const fd=Object.fromEntries(new FormData(form));const err=$('#loginErr');const fail=m=>{ui.loginErr=m;if(err)err.textContent=m};const mode=form.dataset.mode;ui.loginErr='';
+ if(mode==='create'){const name=String(fd.name||'').trim(),email=String(fd.email||'').trim().toLowerCase(),pass=String(fd.pass||'');
+  if(!name)return fail('Enter your full name.');if(!/^\S+@\S+\.\S+$/.test(email))return fail('Enter a valid email address.');if(pass.length<6)return fail('Passwords are at least 6 characters.');if(pass!==String(fd.pass2||''))return fail('The two passwords do not match.');
+  if(!fbAuth){if(!db)return fail('Storage is not available here. Open the portal on claude.ai while signed in.');try{const d=await col('people').doc('a_'+slug(email)).get();if(d.exists)return fail('An account with this email already exists. Sign in instead.')}catch(e){}}
+  ui.su={...(ui.su||{}),name,email,pass};ui.loginMode='create2';render();window.scrollTo({top:0});return}
+ if(mode==='create2'){const{d,err:pe}=readProf(form);ui.su=ui.su||{};ui.su.prof=d;if(pe)return fail(pe);return createAccount(form,fail)}
  if(fbAuth)return fbLogin(fd,mode,form,fail);
  if(mode==='admin'){let h='';try{h=await sha256(String(fd.user||'').trim().toLowerCase()+':'+String(fd.pass||''))}catch(e){return fail('This browser cannot check the password.')}
   if(!ADMINS[h]){form.pass.value='';return fail('Incorrect username or password.')}
@@ -504,6 +538,76 @@ async function login(form){const fd=Object.fromEntries(new FormData(form));const
   if(ex.mustChange){ui.pending={id,email,name:ex.name,temp:pass};ui.loginMode='newpw';render();return}}
  ui.loginMode='signin';sess={mode:'agent',aid:id};saveSess();ui.tab='';ui.day=0;render()}
 
+/* ---------- profile ---------- */
+const SKILLS=['Cold calling','Appointment setting','Lead generation','Lead qualification','Follow-up calls','Inbound calls','Customer service','Sales','Email support','Chat support','SMS outreach','Data entry','CRM management','Skip tracing','Real estate'];
+const TOOLS=['GoHighLevel','HubSpot','Salesforce','Zoho CRM','Pipedrive','Close','Podio','REsimpli','REISift','PropStream','BatchLeads','BatchDialer','CallTools','ReadyMode','Mojo Dialer','Kixie','RingCentral','Aircall','Five9','VICIdial','Zendesk','Freshdesk','Slack','Zoom','Google Workspace','Microsoft Office','Canva','Trello','Asana'];
+const TZS=[['Asia/Manila','Philippines'],['Asia/Singapore','Singapore'],['Asia/Kolkata','India'],['Asia/Karachi','Pakistan'],['Africa/Lagos','Nigeria'],['Africa/Nairobi','Kenya'],['Europe/London','United Kingdom'],['America/New_York','US Eastern'],['America/Chicago','US Central'],['America/Denver','US Mountain'],['America/Los_Angeles','US Pacific'],['Australia/Sydney','Australia (Sydney)']];
+const FULLDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const myTZ=(()=>{try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;return TZS.some(t=>t[0]===z)?z:'Asia/Manila'}catch(e){return'Asia/Manila'}})();
+const tzName=z=>(TZS.find(t=>t[0]===z)||[z,z])[1];
+const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
+const joinA=xs=>xs.length<2?xs.join(''):xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1];
+const yrs=n=>{n=+n||0;return n<1?'less than a year':`${n} year${n===1?'':'s'}`};
+const tzOff=(tz,ms)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return(Date.UTC(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute)-ms)/60000};
+function toET(t,tz){try{if(!t||!tz||tz==='America/New_York')return'';const[h,m]=t.split(':').map(Number);const n=new Date();const base=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),h,m);return new Date(base-tzOff(tz,base)*60000).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})}catch(e){return''}}
+function daysTxt(ds){const ix=ds.map(d=>DAYS.indexOf(d)).filter(i=>i>=0).sort((a,b)=>a-b);if(!ix.length)return'';if(ix.length===7)return'every day';
+ const run=ix.every((v,i)=>!i||v===ix[i-1]+1);if(run&&ix.length>=3)return`${FULLDAYS[ix[0]]} to ${FULLDAYS[ix[ix.length-1]]}`;return joinA(ix.map(i=>FULLDAYS[i]))}
+const hasProfile=p=>!!(p&&p.phone&&p.location&&p.avail&&(p.avail.days||[]).length);
+function profFields(v,dark){v=v||{};const av=v.avail||{days:['Mon','Tue','Wed','Thu','Fri'],from:'',to:''};const b=v.bpo||{};const tz=v.tz||myTZ;
+ const chips=(name,opts,sel)=>`<div class="chips">${opts.map(o=>`<label class="chip"><input type="checkbox" name="${name}" value="${esc(o)}"${(sel||[]).includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>`;
+ return`<div class="pgrp"><h3>Contact</h3>
+ <label class="f"><span class="req">Phone number</span><input name="phone" type="tel" required autocomplete="tel" value="${esc(v.phone)}" placeholder="+63 912 345 6789"><small>Include your country code.</small></label>
+ <div class="two"><label class="f"><span class="req">City and country</span><input name="location" required autocomplete="address-level2" value="${esc(v.location)}" placeholder="Cebu City, Philippines"></label>
+ <label class="f"><span class="req">Your time zone</span><select name="tz">${TZS.map(([z,l])=>`<option value="${z}"${z===tz?' selected':''}>${esc(l)}</option>`).join('')}</select></label></div></div>
+ <div class="pgrp"><h3>Available times to work</h3><div class="f"><span class="req">Days</span>${chips('days',DAYS,av.days)}</div>
+ <div class="two"><label class="f"><span class="req">From</span><input type="time" name="from" required value="${esc(av.from)}"></label><label class="f"><span class="req">To</span><input type="time" name="to" required value="${esc(av.to)}"></label></div>
+ <small class="mute">Use your own time zone. We show US Eastern time for clients.</small></div>
+ <div class="pgrp"><h3>BPO experience</h3><div class="f"><span class="req">Have you worked in a BPO or call center before?</span><div class="chips">${[['yes','Yes'],['no','No, I am new']].map(([k,l])=>`<label class="chip"><input type="radio" name="bpo" value="${k}"${(b.has===true&&k==='yes')||(b.has===false&&k==='no')?' checked':''}>${l}</label>`).join('')}</div></div>
+ <div class="two bpoq"><label class="f">Years of experience<input type="number" name="bpoYears" min="0" max="40" step="0.5" inputmode="decimal" value="${esc(b.years??'')}"></label>
+ <label class="f">Roles or accounts<input name="bpoRoles" value="${esc(b.roles)}" placeholder="e.g. US telco sales, real estate cold calling"></label></div></div>
+ <div class="pgrp"><h3>Skills</h3><div class="f"><span class="req">What can you do?</span><small>Choose all that apply.</small>${chips('skills',SKILLS,v.skills)}</div></div>
+ <div class="pgrp"><h3>Tools</h3><div class="f"><span>Which tools have you used?</span><small>CRMs, dialers, help desks and office apps.</small>${chips('tools',TOOLS,v.tools)}</div>
+ <label class="f">Other tools<input name="toolsOther" value="${esc(v.toolsOther)}" placeholder="Separate with commas"></label></div>
+ <div class="pgrp"><label class="f">About you<textarea name="about" maxlength="600" placeholder="Optional: a few sentences in your own words">${esc(v.about)}</textarea><small>Optional. Shown on your portfolio.</small></label></div>`}
+function readProf(form){const fd=new FormData(form);const g=k=>String(fd.get(k)||'').trim();
+ const d={phone:g('phone'),location:g('location'),tz:g('tz')||myTZ,avail:{days:fd.getAll('days').filter(x=>DAYS.includes(x)),from:g('from'),to:g('to')},
+  bpo:{has:g('bpo')==='yes',years:g('bpo')==='yes'?Math.max(0,Math.min(40,+g('bpoYears')||0)):0,roles:g('bpo')==='yes'?g('bpoRoles').slice(0,200):''},
+  skills:fd.getAll('skills').filter(x=>SKILLS.includes(x)),tools:fd.getAll('tools').filter(x=>TOOLS.includes(x)),toolsOther:g('toolsOther').slice(0,300),about:g('about').slice(0,600)};
+ let err='';if((d.phone.match(/\d/g)||[]).length<7||!/^[+\d\s().-]+$/.test(d.phone))err='Enter a valid phone number, with your country code.';
+ else if(!d.location)err='Enter your city and country.';else if(!d.avail.days.length)err='Choose the days you can work.';else if(!d.avail.from||!d.avail.to)err='Enter the times you can work, from and to.';
+ else if(!g('bpo'))err='Tell us if you have BPO experience.';else if(!d.skills.length)err='Choose at least one skill.';
+ return{d,err}}
+function portfolio(p,id){const first=String(p.name||'').split(/\s+/)[0]||'This agent';const b=p.bpo||{};const sk=p.skills||[];const tl=[...(p.tools||[]),...list(p.toolsOther)];const av=p.avail||{};
+ const passed=passedCount(id);const bests=COURSE.map(c=>dayP(id,c.n).best).filter(x=>x!=null);const avg=passed===5&&bests.length?Math.round(bests.reduce((s,x)=>s+x,0)/bests.length*100):null;
+ const etF=toET(av.from,p.tz),etT=toET(av.to,p.tz);
+ const head=`${sk[0]||'Call center agent'} · ${b.has?yrs(b.years)+' BPO experience':'New to BPO'} · ${p.location||''}`;
+ const S=[`${p.name} is ${sk.includes('Cold calling')?'a cold-calling':'a remote call center'} agent based in ${p.location}${b.has?`, with ${yrs(b.years)} of BPO experience${b.roles?` (${b.roles.replace(/\.$/,'')})`:''}`:''}.`];
+ if(!b.has)S.push(`${first} is new to BPO work and is building call skills through Virtual Prime's training.`);
+ if(sk.length)S.push(`${first}'s strengths include ${joinA(sk.map(x=>x.toLowerCase().replace('crm','CRM').replace('sms','SMS')))}.`);
+ if(tl.length)S.push(`Works with ${joinA(tl)}.`);
+ if((av.days||[]).length)S.push(`Available ${daysTxt(av.days)}, ${fmtT(av.from)} to ${fmtT(av.to)} ${tzName(p.tz)} time${etF?` (${etF} to ${etT} US Eastern)`:''}.`);
+ if(passed===5)S.push(`Completed Virtual Prime's 5-day cold-call pronunciation course${avg!=null?` with an average test score of ${avg}%`:''}.`);else if(passed)S.push(`Has passed ${passed} of 5 days of Virtual Prime's cold-call pronunciation course.`);
+ return{head,summary:S.join(' '),tl,etF,etT,passed,avg}}
+function profileHTML(p,id,admin){if(!p)return'';const P=portfolio(p,id);const av=p.avail||{};const b=p.bpo||{};
+ return`<article class="pf"><header class="pfhead"><div class="pfav">${esc(initials(p.name))}</div><div class="pfid"><h1>${esc(p.name)}</h1><p class="pfline">${esc(P.head)}</p>
+  <p class="pfcon"><span>${esc(p.location)}</span><span>${esc(p.phone)}</span><span>${esc(p.email)}</span></p></div>
+  <div class="pfbadge">${P.passed===5?`<span class="badge ok">Course complete${P.avg!=null?` · ${P.avg}%`:''}</span>`:`<span class="badge acc">Training: ${P.passed}/5 days</span>`}</div></header>
+ <div class="pfbody"><div class="pfcol"><section><h3>Summary</h3><p id="pfSum">${esc(P.summary)}</p>${admin?'':`<button class="btn sm ghost" data-act="copySum">Copy summary</button>`}</section>
+  ${p.about?`<section><h3>In ${esc(String(p.name).split(/\s+/)[0])}'s words</h3><p class="pfq">${esc(p.about)}</p></section>`:''}
+  <section><h3>BPO experience</h3><p>${b.has?`<b>${esc(yrs(b.years))}</b>${b.roles?` · ${esc(b.roles)}`:''}`:'New to BPO: training with Virtual Prime.'}</p></section>
+  <section><h3>Skills</h3><div class="tags">${(p.skills||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')||'<span class="mute">None listed</span>'}</div></section>
+  <section><h3>Tools</h3><div class="tags">${P.tl.map(x=>`<span class="tag t2">${esc(x)}</span>`).join('')||'<span class="mute">None listed</span>'}</div></section></div>
+ <div class="pfcol"><section><h3>Availability</h3><div class="wk">${DAYS.map(d=>`<span class="${(av.days||[]).includes(d)?'on':''}">${d}</span>`).join('')}</div>
+  <p><b>${fmtT(av.from)} – ${fmtT(av.to)}</b> <span class="mute">${esc(tzName(p.tz))} time</span>${P.etF?`<br><span class="small mute">${P.etF} – ${P.etT} US Eastern</span>`:''}</p></section>
+  <section><h3>Training</h3><div class="tdays">${COURSE.map(c=>{const d=dayP(id,c.n);return`<div class="${d.passed?'ok':''}"><span>Day ${c.n}</span><b>${d.best!=null?pct(d.best)+'%':'—'}</b><small>${esc(c.t)}</small></div>`}).join('')}</div></section></div></div></article>`}
+function profTabHTML(){const p=me();const edit=ui.profEdit||!hasProfile(p);
+ if(edit)return`<section class="card" style="max-width:860px;margin:0 auto;width:100%"><div><h2>${hasProfile(p)?'Edit your profile':'Complete your profile'}</h2><p class="mute">${hasProfile(p)?'Changes update your portfolio straight away.':'Answer these questions and we will generate your portfolio.'}</p></div>
+  <form id="profForm" class="pform"><label class="f"><span class="req">Full name</span><input name="name" required value="${esc(p.name)}" autocomplete="name"></label>${profFields(p,false)}
+  <p class="err" id="profErr" style="color:var(--bad)"></p><div class="row">${hasProfile(p)?'<button type="button" class="btn ghost" data-act="profCancel">Cancel</button>':''}<button class="btn acc" type="submit">Save profile</button></div></form></section>`;
+ return`<div class="row sp"><div><h2>My portfolio</h2><p class="mute small">Generated from your profile and training results.</p></div><button class="btn ghost" data-act="profEdit">Edit profile</button></div>${profileHTML(p,sess.aid,false)}`}
+async function saveProfile(form){const err=$('#profErr');const name=String(new FormData(form).get('name')||'').trim().slice(0,100);const{d,err:pe}=readProf(form);
+ if(!name){err.textContent='Enter your full name.';return}if(pe){err.textContent=pe;return}
+ if(await W(()=>col('people').doc(sess.aid).update({name,...d,profileAt:Date.now()}),'Profile saved')){ui.profEdit=false;render()}}
 /* ---------- agent: training ---------- */
 const waitHTML=()=>`<section class="card soft" style="max-width:640px;margin:0 auto;text-align:center"><h2>Your account is ready</h2><p class="mute">An admin needs to give you access to <b>Training</b> or <b>Timesheet</b>. This page updates on its own once they do.</p></section>`;
 function courseHTML(){const id=sess.aid;const done=passedCount(id);
@@ -672,15 +776,15 @@ function tsListHTML(){const es=tsList().filter(e=>e.pid===sess.aid&&e.wk===ui.fw
   <td class="n">${c?`<span class="small">Remove?</span><button class="btn sm link danger" data-act="tsDel" data-id="${esc(e.id)}">Yes</button><button class="btn sm link" data-act="unconfirm">No</button>`:`<button class="btn sm link" data-act="tsEditE" data-id="${esc(e.id)}">Edit</button><button class="btn sm link danger" data-act="confirm" data-k="ts:${esc(e.id)}">Remove</button>`}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">No entries for this week yet.</div>`}</section>`}
 
 /* ---------- admin ---------- */
-function adminAgentsHTML(){const all=agents();const q=ui.q.trim().toLowerCase();const xs=all.filter(p=>!q||[p.name,p.email].join(' ').toLowerCase().includes(q));
+function adminAgentsHTML(){const all=agents();const q=ui.q.trim().toLowerCase();const sq=p=>[p.name,p.email,p.location,p.phone,(p.skills||[]).join(' '),(p.tools||[]).join(' ')].join(' ').toLowerCase();const xs=all.filter(p=>!q||sq(p).includes(q));
  const tr=all.filter(p=>p.access&&p.access.training).length,ts=all.filter(p=>p.access&&p.access.timesheet).length,rr=all.filter(p=>p.resetRequestedAt).length;
  return`<section class="card"><div><h2>Agents</h2><p class="mute">Everyone who created an account. Turn on Training and Timesheet access, ${fbAuth?'email a password reset link':'reset passwords'}, or remove agents.</p></div>
  <div class="stats"><div class="stat"><span>Agents</span><b>${all.length}</b></div><div class="stat"><span>Training access</span><b>${tr}</b></div><div class="stat"><span>Timesheet access</span><b>${ts}</b></div><div class="stat"><span>Reset requests</span><b>${rr}</b></div></div>
- <input id="agQ" type="search" placeholder="Search by name or email" value="${esc(ui.q)}">
+ <input id="agQ" type="search" placeholder="Search by name, email, location, skill or tool" value="${esc(ui.q)}">
  <div id="agList">${agentRows(xs,all.length)}</div></section>`}
 function agentRows(xs,n){if(!xs.length)return`<div class="empty">${n?'No agents match your search.':'No agents have created an account yet. Share the portal link with your agents.'}</div>`;
  return xs.map(p=>{const ac=p.access||{};const c=ui.confirm==='rm:'+p.id;const done=passedCount(p.id);
-  return`<div class="agent"><div class="agn"><div class="avatar">${esc(initials(p.name))}</div><div><b>${esc(p.name)}</b>${p.test?' <span class="badge">Test account</span>':''}<p class="small mute" style="margin:0">${esc(p.email)} · joined ${esc(ago(p.createdAt))}</p>
+  return`<div class="agent"><div class="agn"><div class="avatar">${esc(initials(p.name))}</div><div><button class="btn link" style="padding:0;min-height:0;font-weight:700;font-size:16px;text-align:left" data-act="openProfile" data-id="${esc(p.id)}">${esc(p.name)}</button>${p.test?' <span class="badge">Test account</span>':''}<p class="small mute" style="margin:0">${esc(p.email)}${p.phone?' · '+esc(p.phone):''}</p><p class="small mute" style="margin:0">${p.location?esc(p.location)+' · ':''}${p.bpo?(p.bpo.has?esc(yrs(p.bpo.years))+' BPO':'New to BPO')+' · ':''}joined ${esc(ago(p.createdAt))}</p>
   ${p.resetRequestedAt?'<span class="badge warn">Asked for a password reset</span>':p.mustChange?'<span class="badge acc">Temporary password not yet changed</span>':''}</div></div>
   <div class="ag-sw">${['training','timesheet'].map(k=>`<button class="sw" role="switch" aria-checked="${!!ac[k]}" data-act="access" data-id="${esc(p.id)}" data-k="${k}"><span class="trk"></span>${k==='training'?'Training':'Timesheet'}</button>`).join('')}</div>
   <div class="small"><span class="mute">Course</span> <b>${done}/5</b><div class="bar" style="margin-top:4px"><i style="width:${done*20}%"></i></div></div>
@@ -732,7 +836,7 @@ function bellHTML(){const ns=Object.entries(S.notes).map(([id,n])=>({id,...n})).
  ${ns.length?ns.map(n=>`<button class="note${n.read?'':' unread'}" data-act="openNote" data-id="${esc(n.id)}"><b>${esc(n.text)}</b><span class="small mute">${esc(ago(n.at))}${n.kind==='reset'?' · Reset their password in Agents':''}</span></button>`).join(''):'<p class="mute small">Nothing new.</p>'}</div>`}
 function renderModal(){const el=$('#modal');const m=ui.modal;if(!m){el.innerHTML='';return}
  let h='';if(m.k==='temp'){const p=S.people[m.id]||{};h=`<div class="row sp"><h2>Temporary password</h2><button class="btn sm ghost" data-act="closeModal">Close</button></div><p>Give this temporary password to <b>${esc(p.name||'')}</b> (${esc(p.email||'')}). They sign in with it and are asked to choose a new one.</p><div class="temp" id="tempPw">${esc(m.pw)}</div><div class="row"><button class="btn acc" data-act="copyPw">Copy password</button></div><p class="small mute">It is shown only once. If it gets lost, reset again.</p>`}
- else if(m.k==='prog')h=progModal(m.id);else if(m.k==='rec'){const r=S.recs[m.id];h=r?`<div class="row sp"><div><h2>${esc(r.pname)}: Day ${r.day} call</h2><p class="mute small">${esc(new Date(r.at).toLocaleString('en-US'))} · ${fmtDur(r.dur)}</p></div><button class="btn sm ghost" data-act="closeModal">Close</button></div><div class="chat" style="max-height:60vh">${(r.transcript||[]).map(x=>`<div class="msg ${x.who==='p'?'p':'a'}"><b>${x.who==='p'?esc(COURSE[(r.day||5)-1].mock.name):'Agent'+(x.typed?' (typed)':'')}</b>${esc(x.text)}</div>`).join('')}</div>`:''}else if(m.k==='ts')h=tsModal(m.id);
+ else if(m.k==='prog')h=progModal(m.id);else if(m.k==='prof'){const p=S.people[m.id];h=`<div class="row sp"><h2>Agent portfolio</h2><button class="btn sm ghost" data-act="closeModal">Close</button></div>${p&&hasProfile(p)?profileHTML(p,m.id,true):`<div class="empty">${esc(p&&p.name||'This agent')} has not completed their profile yet.</div>`}`}else if(m.k==='rec'){const r=S.recs[m.id];h=r?`<div class="row sp"><div><h2>${esc(r.pname)}: Day ${r.day} call</h2><p class="mute small">${esc(new Date(r.at).toLocaleString('en-US'))} · ${fmtDur(r.dur)}</p></div><button class="btn sm ghost" data-act="closeModal">Close</button></div><div class="chat" style="max-height:60vh">${(r.transcript||[]).map(x=>`<div class="msg ${x.who==='p'?'p':'a'}"><b>${x.who==='p'?esc(COURSE[(r.day||5)-1].mock.name):'Agent'+(x.typed?' (typed)':'')}</b>${esc(x.text)}</div>`).join('')}</div>`:''}else if(m.k==='ts')h=tsModal(m.id);
  el.innerHTML=`<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true">${h}</div></div>`}
 
 /* ---------- actions ---------- */
@@ -782,16 +886,20 @@ const ACT={
  recDlT:d=>{const r=S.recs[d.id];if(r)saveFile(recName(r,'txt'),recText(r))},
  recView:d=>{ui.modal={k:'rec',id:d.id};renderModal()},
  recDel:async d=>{ui.confirm='';const q=await col('recparts').where('rid','==',d.id).get().catch(()=>({docs:[]}));await W(async()=>{for(const x of q.docs)await col('recparts').doc(x.id).delete();await col('recordings').doc(d.id).delete()},'Recording deleted')},
+ suBack:()=>{const f=$('#loginForm');if(f){ui.su=ui.su||{};ui.su.prof=readProf(f).d}ui.loginMode='create';ui.loginErr='';render()},
+ profEdit:()=>{ui.profEdit=true;renderMain();window.scrollTo({top:0})},profCancel:()=>{ui.profEdit=false;renderMain()},
+ copySum:async()=>{try{await navigator.clipboard.writeText($('#pfSum').textContent);toast('Summary copied')}catch(e){toast('Copy failed: select the text and copy it.')}},
+ openProfile:d=>{ui.modal={k:'prof',id:d.id};renderModal()},
  closeModal:()=>{ui.modal=null;ui.confirm='';renderModal()},
  overlay:(d,el,e)=>{if(e.target===el){ui.modal=null;renderModal()}}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;if(el.disabled||el.getAttribute('aria-disabled')==='true'&&el.dataset.act!=='openDay')return;const f=ACT[el.dataset.act];if(f){if(el.tagName!=='LABEL'&&el.dataset.act!=='overlay')e.preventDefault();f(el.dataset,el,e)}});
 document.addEventListener('click',e=>{if(ui.bellOpen&&!e.target.closest('.notes,[data-act=bell]')){ui.bellOpen=false;const bb=$('#bellBox');if(bb)bb.innerHTML=''}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.modal){ui.modal=null;renderModal()}});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='loginForm')login(e.target);if(e.target.id==='mockType'){const i=$('#mockIn');const v=i.value.trim();if(v){i.value='';i.blur();mockSend(v,true)}}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='profForm')saveProfile(e.target);if(e.target.id==='loginForm')login(e.target);if(e.target.id==='mockType'){const i=$('#mockIn');const v=i.value.trim();if(v){i.value='';i.blur();mockSend(v,true)}}});
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.ts){ui.ts[t.dataset.ts]=t.value;const o=$('#tsTot');if(o)o.textContent=hrs(tsHours(ui.ts))}
- if(t.id==='agQ'){ui.q=t.value;const l=$('#agList');if(l){const all=agents();const q=ui.q.trim().toLowerCase();l.innerHTML=agentRows(all.filter(p=>!q||[p.name,p.email].join(' ').toLowerCase().includes(q)),all.length)}}});
+ if(t.id==='agQ'){ui.q=t.value;const l=$('#agList');if(l){const all=agents();const q=ui.q.trim().toLowerCase();l.innerHTML=agentRows(all.filter(p=>!q||[p.name,p.email,p.location,p.phone,(p.skills||[]).join(' '),(p.tools||[]).join(' ')].join(' ').toLowerCase().includes(q)),all.length)}}});
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.q!=null&&ui.test){ui.test.ans[+t.dataset.q]=+t.value}});
 window.addEventListener('hashchange',render);
 
@@ -812,7 +920,7 @@ function sync(){if(!db)return;const n=needs();
  derive();clearTimeout(loadTimer);loadTimer=setTimeout(()=>{if(Object.keys(n).some(k=>!GOT.has(k)))dbNote('Still connecting to storage… Data may take a moment to appear.')},10000)}
 function onData(){if(Object.keys(SUBS).every(k=>GOT.has(k))){clearTimeout(loadTimer);if(/Still connecting/.test($('#dbnote').textContent))dbNote('')}
  if(!fbAuth&&sess.mode==='agent'&&GOT.has('me')&&!S.people[sess.aid]){sess={};saveSess();toast('Your account was removed. Contact your admin.')}
- if(view()!==lastView)render();else if(ui.rec||(ui.mock&&ui.mock.status!=='done'&&lastView==='agent'&&ui.dtab==='mock'))return;else if(lastView==='agent'){const ac=me().access||{};const want=[ac.training&&'training',ac.timesheet&&'timesheet'].filter(Boolean);const have=[...document.querySelectorAll('.tabs [data-k]')].map(b=>b.dataset.k);if(want.join()!==(have.length?have.join():ui.tab))render();else renderMain()}else renderMain()}
+ if(view()!==lastView)render();else if(ui.rec||(ui.mock&&ui.mock.status!=='done'&&lastView==='agent'&&ui.dtab==='mock'))return;else if(lastView==='agent'){const ac=me().access||{};const want=['profile',ac.training&&'training',ac.timesheet&&'timesheet'].filter(Boolean);const have=[...document.querySelectorAll('.tabs [data-k]')].map(b=>b.dataset.k);if(want.join()!==(have.length?have.join():ui.tab))render();else renderMain()}else renderMain()}
 
 render();
 const FBV='10.12.2';

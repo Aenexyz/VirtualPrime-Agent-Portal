@@ -19,17 +19,34 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Agent profiles. An agent can create only their own profile, with no access, and cannot change it later.
-    // Only admins can give access, change or remove agents.
+    // Agent profiles. An agent creates only their own profile, starting with Training access only.
+    // Agents can edit their own portfolio answers, but never their role, email, access or removed status.
+    // Only admins can change access or remove agents.
+    function profileKeys() {
+      return ['name', 'phone', 'location', 'tz', 'avail', 'bpo', 'skills', 'tools', 'toolsOther', 'about', 'profileAt'];
+    }
+    function validProfile(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 100
+        && (!('phone' in d) || (d.phone is string && d.phone.size() <= 40))
+        && (!('location' in d) || (d.location is string && d.location.size() <= 120))
+        && (!('about' in d) || (d.about is string && d.about.size() <= 600))
+        && (!('toolsOther' in d) || (d.toolsOther is string && d.toolsOther.size() <= 300))
+        && (!('skills' in d) || (d.skills is list && d.skills.size() <= 30))
+        && (!('tools' in d) || (d.tools is list && d.tools.size() <= 40));
+    }
     match /people/{uid} {
       allow read: if isMe(uid) || isAdmin();
       allow create: if isMe(uid)
-        && request.resource.data.keys().hasOnly(['role', 'name', 'email', 'createdAt', 'access'])
+        && request.resource.data.keys().hasOnly(['role', 'email', 'createdAt', 'access'].concat(profileKeys()))
         && request.resource.data.role == 'agent'
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
-        && request.resource.data.access == {'training': false, 'timesheet': false};
-      allow update, delete: if isAdmin();
+        && validProfile(request.resource.data)
+        && request.resource.data.access == {'training': true, 'timesheet': false};
+      allow update: if isAdmin()
+        || (isMe(uid) && resource.data.get('removed', false) != true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(profileKeys())
+            && validProfile(request.resource.data));
+      allow delete: if isAdmin();
     }
 
     // Training progress: one document per agent. Agents with Training access write their own.
