@@ -17,4 +17,4 @@ window.VP_FIREBASE_CONFIG = {
 
 // Address of the Cloudflare Worker that runs the AI prospect and review for mock calls
 // (see worker/vp-ai-worker.js and the README). Leave empty to use guided, script-based calls.
-window.VP_AI_URL = '';
+window.VP_AI_URL = 'https://vp-ai.aenesis-jireh.workers.dev';
