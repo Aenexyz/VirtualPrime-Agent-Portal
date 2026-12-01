@@ -7,7 +7,7 @@ Live at **https://portal.virtualprime.link** (GitHub Pages + Firebase).
 ## Features
 
 **Agents**
-- Create an account in two steps: name, email and password, then phone number, city and country, time zone, available days and hours, BPO experience, skills and tools. New agents get Training access straight away.
+- Create an account in two steps: name, email and password, then phone number, city and country, time zone, available days and hours, work experience (BPO, freelancing, or a "no experience yet" tickbox), skills and strengths, and tools. New agents get Training access straight away.
 - Profile tab: a portfolio generated from those answers and their training results (summary, availability with US Eastern conversion, experience, skills, tools, day-by-day scores). Agents can edit it any time.
 - Sign in; reset a forgotten password by email.
 - Training (when an admin turns it on): five days, about 1–2 hours each. Each day has a guide with listen buttons, speaking drills scored by speech recognition, a mock cold call with the day's call script shown beside it, and an end-of-day test (80% to pass). Passing a day unlocks the next.

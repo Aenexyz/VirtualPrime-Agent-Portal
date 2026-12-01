@@ -125,7 +125,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{position:relative;display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border:1.5px solid var(--line);border-radius:99px;cursor:pointer;font-size:14px;font-weight:500}
 .chip input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none}.chip:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}.chip:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 .lform .chip{border-color:#2b3d6e;color:#dbe5ff}.lform select,.lform textarea{background:#0a1226;border-color:#2b3d6e;color:#eef3ff}.lform small,.lform .mute{color:#a9b8da}.lform h3{color:#9fbcff}
-.pform{display:grid;gap:16px}.lform input,.lform select{color-scheme:dark}.pgrp:has(input[name=bpo][value=no]:checked) .bpoq{display:none}[data-act=copySum]{justify-self:start}
+.pform{display:grid;gap:16px}.tick{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;font-weight:600;cursor:pointer}.tick input{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--acc);flex:none}
+.exp .q-bpo,.exp .q-fl{display:none}.exp:has(input[name=expBpo]:checked) .q-bpo,.exp:has(input[name=expFl]:checked) .q-fl{display:grid}
+.exp:has(input[name=expNone]:checked) .chips .chip{opacity:.4;pointer-events:none}.exp:has(input[name=expNone]:checked) .q-bpo,.exp:has(input[name=expNone]:checked) .q-fl{display:none}.lform input,.lform select{color-scheme:dark}[data-act=copySum]{justify-self:start}
 .pf{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg)}
 .pfhead{background:linear-gradient(120deg,#0c1427,#16306e);color:#eef3ff;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
 .pfav{width:84px;height:84px;border-radius:50%;background:#1b2f66;display:grid;place-items:center;font:800 30px Montserrat;color:#cfe0ff;box-shadow:0 0 0 3px rgba(96,146,255,.45),0 0 22px rgba(96,146,255,.35)}
@@ -550,6 +552,7 @@ async function login(form){const fd=Object.fromEntries(new FormData(form));const
 
 /* ---------- profile ---------- */
 const SKILLS=['Cold calling','Appointment setting','Lead generation','Lead qualification','Follow-up calls','Inbound calls','Customer service','Sales','Email support','Chat support','SMS outreach','Data entry','CRM management','Skip tracing','Real estate'];
+const STRENGTHS=['Clear English communication','Friendly phone manner','Customer-facing work','Fast typing','Computer and internet skills','Quick learner','Organized and reliable','Works well under pressure'];
 const TOOLS=['GoHighLevel','HubSpot','Salesforce','Zoho CRM','Pipedrive','Close','Podio','REsimpli','REISift','PropStream','BatchLeads','BatchDialer','CallTools','ReadyMode','Mojo Dialer','Kixie','RingCentral','Aircall','Five9','VICIdial','Zendesk','Freshdesk','Slack','Zoom','Google Workspace','Microsoft Office','Canva','Trello','Asana'];
 const TZS=[['Asia/Manila','Philippines'],['Asia/Singapore','Singapore'],['Asia/Kolkata','India'],['Asia/Karachi','Pakistan'],['Africa/Lagos','Nigeria'],['Africa/Nairobi','Kenya'],['Europe/London','United Kingdom'],['America/New_York','US Eastern'],['America/Chicago','US Central'],['America/Denver','US Mountain'],['America/Los_Angeles','US Pacific'],['Australia/Sydney','Australia (Sydney)']];
 const FULLDAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -562,6 +565,8 @@ const tzOff=(tz,ms)=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US'
 function toET(t,tz){try{if(!t||!tz||tz==='America/New_York')return'';const[h,m]=t.split(':').map(Number);const n=new Date();const base=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),h,m);return new Date(base-tzOff(tz,base)*60000).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'})}catch(e){return''}}
 function daysTxt(ds){const ix=ds.map(d=>DAYS.indexOf(d)).filter(i=>i>=0).sort((a,b)=>a-b);if(!ix.length)return'';if(ix.length===7)return'every day';
  const run=ix.every((v,i)=>!i||v===ix[i-1]+1);if(run&&ix.length>=3)return`${FULLDAYS[ix[0]]} to ${FULLDAYS[ix[ix.length-1]]}`;return joinA(ix.map(i=>FULLDAYS[i]))}
+const expOf=p=>{const b=(p&&p.bpo)||{};const bpo=!!b.has;const fl=!!b.freelance;return{bpo,fl,none:!bpo&&!fl,years:+b.years||0,roles:b.roles||'',flYears:+b.flYears||0,flRoles:b.flRoles||'',other:b.other||''}};
+const expShort=p=>{const x=expOf(p);return x.none?'New talent':[x.bpo&&`BPO ${yrs(x.years).replace(' years',' yrs').replace(' year',' yr')}`,x.fl&&`Freelance ${yrs(x.flYears).replace(' years',' yrs').replace(' year',' yr')}`].filter(Boolean).join(' · ')};
 const hasProfile=p=>!!(p&&p.phone&&p.location&&p.avail&&(p.avail.days||[]).length);
 function profFields(v,dark){v=v||{};const av=v.avail||{days:['Mon','Tue','Wed','Thu','Fri'],from:'',to:''};const b=v.bpo||{};const tz=v.tz||myTZ;
  const chips=(name,opts,sel)=>`<div class="chips">${opts.map(o=>`<label class="chip"><input type="checkbox" name="${name}" value="${esc(o)}"${(sel||[]).includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>`;
@@ -572,41 +577,60 @@ function profFields(v,dark){v=v||{};const av=v.avail||{days:['Mon','Tue','Wed','
  <div class="pgrp"><h3>Available times to work</h3><div class="f"><span class="req">Days</span>${chips('days',DAYS,av.days)}</div>
  <div class="two"><label class="f"><span class="req">From</span><input type="time" name="from" required value="${esc(av.from)}"></label><label class="f"><span class="req">To</span><input type="time" name="to" required value="${esc(av.to)}"></label></div>
  <small class="mute">Use your own time zone. We show US Eastern time for clients.</small></div>
- <div class="pgrp"><h3>BPO experience</h3><div class="f"><span class="req">Have you worked in a BPO or call center before?</span><div class="chips">${[['yes','Yes'],['no','No, I am new']].map(([k,l])=>`<label class="chip"><input type="radio" name="bpo" value="${k}"${(b.has===true&&k==='yes')||(b.has===false&&k==='no')?' checked':''}>${l}</label>`).join('')}</div></div>
- <div class="two bpoq"><label class="f">Years of experience<input type="number" name="bpoYears" min="0" max="40" step="0.5" inputmode="decimal" value="${esc(b.years??'')}"></label>
- <label class="f">Roles or accounts<input name="bpoRoles" value="${esc(b.roles)}" placeholder="e.g. US telco sales, real estate cold calling"></label></div></div>
- <div class="pgrp"><h3>Skills</h3><div class="f"><span class="req">What can you do?</span><small>Choose all that apply.</small>${chips('skills',SKILLS,v.skills)}</div></div>
+ <div class="pgrp exp"><h3>Work experience</h3><div class="f"><span class="req">What experience do you have?</span><small>Choose all that apply.</small>
+ <div class="chips"><label class="chip"><input type="checkbox" name="expBpo" value="1"${b.has?' checked':''}>BPO or call center</label><label class="chip"><input type="checkbox" name="expFl" value="1"${b.freelance?' checked':''}>Freelancing (remote clients)</label></div>
+ <label class="tick"><input type="checkbox" name="expNone" value="1"${v.bpo&&!b.has&&!b.freelance?' checked':''}> I have no BPO or freelancing experience yet</label></div>
+ <div class="two q-bpo"><label class="f">BPO: years of experience<input type="number" name="bpoYears" min="0" max="40" step="0.5" inputmode="decimal" value="${b.has?esc(b.years??''):''}"></label>
+ <label class="f">BPO: roles or accounts<input name="bpoRoles" value="${esc(b.roles)}" placeholder="e.g. US telco sales, real estate cold calling"></label></div>
+ <div class="two q-fl"><label class="f">Freelancing: years of experience<input type="number" name="flYears" min="0" max="40" step="0.5" inputmode="decimal" value="${b.freelance?esc(b.flYears??''):''}"></label>
+ <label class="f">Freelancing: type of work or clients<input name="flRoles" value="${esc(b.flRoles)}" placeholder="e.g. virtual assistant for US realtors"></label></div>
+ <label class="f q-none">Other work experience<input name="expOther" value="${esc(b.other)}" placeholder="Optional, e.g. retail sales associate, 1 year"><small>Any job counts: retail, food service, sales, teaching, admin.</small></label></div>
+ <div class="pgrp"><h3>Skills and strengths</h3><div class="f"><span class="req">What can you do?</span><small>Choose all that apply. New to calls? Pick the strengths that fit you.</small>${chips('skills',SKILLS,v.skills)}<p class="small mute" style="margin:6px 0 0">Strengths</p>${chips('skills',STRENGTHS,v.skills)}</div></div>
  <div class="pgrp"><h3>Tools</h3><div class="f"><span>Which tools have you used?</span><small>CRMs, dialers, help desks and office apps.</small>${chips('tools',TOOLS,v.tools)}</div>
  <label class="f">Other tools<input name="toolsOther" value="${esc(v.toolsOther)}" placeholder="Separate with commas"></label></div>
  <div class="pgrp"><label class="f">About you<textarea name="about" maxlength="600" placeholder="Optional: a few sentences in your own words">${esc(v.about)}</textarea><small>Optional. Shown on your portfolio.</small></label></div>`}
 function readProf(form){const fd=new FormData(form);const g=k=>String(fd.get(k)||'').trim();
  const d={phone:g('phone'),location:g('location'),tz:g('tz')||myTZ,avail:{days:fd.getAll('days').filter(x=>DAYS.includes(x)),from:g('from'),to:g('to')},
-  bpo:{has:g('bpo')==='yes',years:g('bpo')==='yes'?Math.max(0,Math.min(40,+g('bpoYears')||0)):0,roles:g('bpo')==='yes'?g('bpoRoles').slice(0,200):''},
-  skills:fd.getAll('skills').filter(x=>SKILLS.includes(x)),tools:fd.getAll('tools').filter(x=>TOOLS.includes(x)),toolsOther:g('toolsOther').slice(0,300),about:g('about').slice(0,600)};
+  bpo:(()=>{const none=!!fd.get('expNone'),bp=!none&&!!fd.get('expBpo'),fl=!none&&!!fd.get('expFl');const n=k=>Math.max(0,Math.min(40,+g(k)||0));
+   return{has:bp,years:bp?n('bpoYears'):0,roles:bp?g('bpoRoles').slice(0,200):'',freelance:fl,flYears:fl?n('flYears'):0,flRoles:fl?g('flRoles').slice(0,200):'',other:g('expOther').slice(0,200),answered:none||bp||fl}})(),
+  skills:[...new Set(fd.getAll('skills'))].filter(x=>SKILLS.includes(x)||STRENGTHS.includes(x)),tools:fd.getAll('tools').filter(x=>TOOLS.includes(x)),toolsOther:g('toolsOther').slice(0,300),about:g('about').slice(0,600)};
  let err='';if((d.phone.match(/\d/g)||[]).length<7||!/^[+\d\s().-]+$/.test(d.phone))err='Enter a valid phone number, with your country code.';
  else if(!d.location)err='Enter your city and country.';else if(!d.avail.days.length)err='Choose the days you can work.';else if(!d.avail.from||!d.avail.to)err='Enter the times you can work, from and to.';
- else if(!g('bpo'))err='Tell us if you have BPO experience.';else if(!d.skills.length)err='Choose at least one skill.';
+ else if(!d.bpo.answered)err='Tell us about your work experience, or tick "I have no BPO or freelancing experience yet".';else if(!d.skills.length)err='Choose at least one skill or strength.';
+ delete d.bpo.answered;
  return{d,err}}
-function portfolio(p,id){const first=String(p.name||'').split(/\s+/)[0]||'This agent';const b=p.bpo||{};const sk=p.skills||[];const tl=[...(p.tools||[]),...list(p.toolsOther)];const av=p.avail||{};
- const passed=passedCount(id);const bests=COURSE.map(c=>dayP(id,c.n).best).filter(x=>x!=null);const avg=passed===5&&bests.length?Math.round(bests.reduce((s,x)=>s+x,0)/bests.length*100):null;
+const STR_N={'Clear English communication':'clear English communication','Friendly phone manner':'a friendly phone manner','Customer-facing work':'customer-facing experience','Fast typing':'fast, accurate typing','Computer and internet skills':'solid computer skills'};
+const STR_V={'Quick learner':'learns quickly','Organized and reliable':'stays organized and reliable','Works well under pressure':'keeps calm under pressure'};
+const lcSk=x=>x.toLowerCase().replace('crm','CRM').replace('sms','SMS');
+function portfolio(p,id){const first=String(p.name||'').split(/\s+/)[0]||'This agent';const x=expOf(p);const sk=p.skills||[];const callSk=sk.filter(s=>SKILLS.includes(s));const strN=sk.filter(s=>STR_N[s]).map(s=>STR_N[s]);const strV=sk.filter(s=>STR_V[s]).map(s=>STR_V[s]);
+ const tl=[...(p.tools||[]),...list(p.toolsOther)];const av=p.avail||{};const trim=t=>String(t).trim().replace(/\.$/,'');
+ const passed=passedCount(id);const bests=COURSE.map(c=>dayP(id,c.n).best).filter(v=>v!=null);const avg=passed===5&&bests.length?Math.round(bests.reduce((a,v)=>a+v,0)/bests.length*100):null;
  const etF=toET(av.from,p.tz),etT=toET(av.to,p.tz);
- const head=`${sk[0]||'Call center agent'} · ${b.has?yrs(b.years)+' BPO experience':'New to BPO'} · ${p.location||''}`;
- const S=[`${p.name} is ${sk.includes('Cold calling')?'a cold-calling':'a remote call center'} agent based in ${p.location}${b.has?`, with ${yrs(b.years)} of BPO experience${b.roles?` (${b.roles.replace(/\.$/,'')})`:''}`:''}.`];
- if(!b.has)S.push(`${first} is new to BPO work and is building call skills through Virtual Prime's training.`);
- if(sk.length)S.push(`${first}'s strengths include ${joinA(sk.map(x=>x.toLowerCase().replace('crm','CRM').replace('sms','SMS')))}.`);
+ const head=x.none?`${callSk[0]||'Aspiring call center agent'} · Training with Virtual Prime · ${p.location||''}`:`${callSk[0]||'Call center agent'} · ${expShort(p)} · ${p.location||''}`;
+ const S=[];
+ if(x.none)S.push(`${p.name} is an aspiring ${callSk.includes('Cold calling')||!callSk.length?'cold-calling':'call center'} agent based in ${p.location}, training with Virtual Prime to build a career in outbound calls.`);
+ else{const e=[x.bpo&&`${yrs(x.years)} of BPO experience${x.roles?` (${trim(x.roles)})`:''}`,x.fl&&`${yrs(x.flYears)} of freelancing${x.flRoles?` (${trim(x.flRoles)})`:''}`].filter(Boolean);
+  S.push(`${p.name} is ${callSk.includes('Cold calling')?'a cold-calling':'a remote call center'} agent based in ${p.location}, with ${joinA(e)}.`)}
+ if(x.other)S.push(`Previous work: ${trim(x.other)}.`);
+ if(callSk.length)S.push(`${first}'s call skills include ${joinA(callSk.map(lcSk))}.`);
+ if(strN.length)S.push(`${first} ${callSk.length?'also brings':'brings'} ${joinA(strN)}.`);
+ if(strV.length)S.push(`${strN.length||callSk.length?'And':first} ${joinA(strV)}.`.replace(/^And /,`${first} `));
  if(tl.length)S.push(`Works with ${joinA(tl)}.`);
  if((av.days||[]).length)S.push(`Available ${daysTxt(av.days)}, ${fmtT(av.from)} to ${fmtT(av.to)} ${tzName(p.tz)} time${etF?` (${etF} to ${etT} US Eastern)`:''}.`);
- if(passed===5)S.push(`Completed Virtual Prime's 5-day cold-call pronunciation course${avg!=null?` with an average test score of ${avg}%`:''}.`);else if(passed)S.push(`Has passed ${passed} of 5 days of Virtual Prime's cold-call pronunciation course.`);
- return{head,summary:S.join(' '),tl,etF,etT,passed,avg}}
+ if(passed===5)S.push(`Completed Virtual Prime's 5-day cold-call pronunciation course${avg!=null?` with an average test score of ${avg}%`:''}.`);
+ else if(passed)S.push(`Has passed ${passed} of 5 days of Virtual Prime's cold-call pronunciation course.`);
+ else if(x.none)S.push(`Now starting Virtual Prime's 5-day cold-call pronunciation course.`);
+ return{head,summary:S.join(' '),tl,etF,etT,passed,avg,x,callSk,strSk:sk.filter(s=>STRENGTHS.includes(s))}}
 function profileHTML(p,id,admin){if(!p)return'';const P=portfolio(p,id);const av=p.avail||{};const b=p.bpo||{};
  return`<article class="pf"><header class="pfhead"><div class="pfav">${esc(initials(p.name))}</div><div class="pfid"><h1>${esc(p.name)}</h1><p class="pfline">${esc(P.head)}</p>
   <p class="pfcon"><span>${esc(p.location)}</span><span>${esc(p.phone)}</span><span>${esc(p.email)}</span></p></div>
   <div class="pfbadge">${P.passed===5?`<span class="badge ok">Course complete${P.avg!=null?` · ${P.avg}%`:''}</span>`:`<span class="badge acc">Training: ${P.passed}/5 days</span>`}</div></header>
  <div class="pfbody"><div class="pfcol"><section><h3>Summary</h3><p id="pfSum">${esc(P.summary)}</p>${admin?'':`<button class="btn sm ghost" data-act="copySum">Copy summary</button>`}</section>
   ${p.about?`<section><h3>In ${esc(String(p.name).split(/\s+/)[0])}'s words</h3><p class="pfq">${esc(p.about)}</p></section>`:''}
-  <section><h3>BPO experience</h3><p>${b.has?`<b>${esc(yrs(b.years))}</b>${b.roles?` · ${esc(b.roles)}`:''}`:'New to BPO: training with Virtual Prime.'}</p></section>
-  <section><h3>Skills</h3><div class="tags">${(p.skills||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')||'<span class="mute">None listed</span>'}</div></section>
-  <section><h3>Tools</h3><div class="tags">${P.tl.map(x=>`<span class="tag t2">${esc(x)}</span>`).join('')||'<span class="mute">None listed</span>'}</div></section></div>
+  <section><h3>Experience</h3>${P.x.none?`<p><b>Fresh talent</b> · training with Virtual Prime</p>`:''}${P.x.bpo?`<p><b>BPO or call center:</b> ${esc(yrs(P.x.years))}${P.x.roles?` · ${esc(P.x.roles)}`:''}</p>`:''}${P.x.fl?`<p><b>Freelancing:</b> ${esc(yrs(P.x.flYears))}${P.x.flRoles?` · ${esc(P.x.flRoles)}`:''}</p>`:''}${P.x.other?`<p><b>Other work:</b> ${esc(P.x.other)}</p>`:''}</section>
+  ${P.callSk.length?`<section><h3>Call skills</h3><div class="tags">${P.callSk.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></section>`:''}
+  ${P.strSk.length?`<section><h3>Strengths</h3><div class="tags">${P.strSk.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></section>`:''}
+  ${P.tl.length?`<section><h3>Tools</h3><div class="tags">${P.tl.map(x=>`<span class="tag t2">${esc(x)}</span>`).join('')}</div></section>`:''}</div>
  <div class="pfcol"><section><h3>Availability</h3><div class="wk">${DAYS.map(d=>`<span class="${(av.days||[]).includes(d)?'on':''}">${d}</span>`).join('')}</div>
   <p><b>${fmtT(av.from)} – ${fmtT(av.to)}</b> <span class="mute">${esc(tzName(p.tz))} time</span>${P.etF?`<br><span class="small mute">${P.etF} – ${P.etT} US Eastern</span>`:''}</p></section>
   <section><h3>Training</h3><div class="tdays">${COURSE.map(c=>{const d=dayP(id,c.n);return`<div class="${d.passed?'ok':''}"><span>Day ${c.n}</span><b>${d.best!=null?pct(d.best)+'%':'—'}</b><small>${esc(c.t)}</small></div>`}).join('')}</div></section></div></div></article>`}
@@ -794,7 +818,7 @@ function adminAgentsHTML(){const all=agents();const q=ui.q.trim().toLowerCase();
  <div id="agList">${agentRows(xs,all.length)}</div></section>`}
 function agentRows(xs,n){if(!xs.length)return`<div class="empty">${n?'No agents match your search.':'No agents have created an account yet. Share the portal link with your agents.'}</div>`;
  return xs.map(p=>{const ac=p.access||{};const c=ui.confirm==='rm:'+p.id;const done=passedCount(p.id);
-  return`<div class="agent"><div class="agn"><div class="avatar">${esc(initials(p.name))}</div><div><button class="btn link" style="padding:0;min-height:0;font-weight:700;font-size:16px;text-align:left" data-act="openProfile" data-id="${esc(p.id)}">${esc(p.name)}</button>${p.test?' <span class="badge">Test account</span>':''}<p class="small mute" style="margin:0">${esc(p.email)}${p.phone?' · '+esc(p.phone):''}</p><p class="small mute" style="margin:0">${p.location?esc(p.location)+' · ':''}${p.bpo?(p.bpo.has?esc(yrs(p.bpo.years))+' BPO':'New to BPO')+' · ':''}joined ${esc(ago(p.createdAt))}</p>
+  return`<div class="agent"><div class="agn"><div class="avatar">${esc(initials(p.name))}</div><div><button class="btn link" style="padding:0;min-height:0;font-weight:700;font-size:16px;text-align:left" data-act="openProfile" data-id="${esc(p.id)}">${esc(p.name)}</button>${p.test?' <span class="badge">Test account</span>':''}<p class="small mute" style="margin:0">${esc(p.email)}${p.phone?' · '+esc(p.phone):''}</p><p class="small mute" style="margin:0">${p.location?esc(p.location)+' · ':''}${p.bpo?esc(expShort(p))+' · ':''}joined ${esc(ago(p.createdAt))}</p>
   ${p.resetRequestedAt?'<span class="badge warn">Asked for a password reset</span>':p.mustChange?'<span class="badge acc">Temporary password not yet changed</span>':''}</div></div>
   <div class="ag-sw">${['training','timesheet'].map(k=>`<button class="sw" role="switch" aria-checked="${!!ac[k]}" data-act="access" data-id="${esc(p.id)}" data-k="${k}"><span class="trk"></span>${k==='training'?'Training':'Timesheet'}</button>`).join('')}</div>
   <div class="small"><span class="mute">Course</span> <b>${done}/5</b><div class="bar" style="margin-top:4px"><i style="width:${done*20}%"></i></div></div>
