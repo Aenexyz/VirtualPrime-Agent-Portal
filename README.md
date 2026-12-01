@@ -2,24 +2,26 @@
 
 Agent portal for Virtual Prime: a 5-day cold-call pronunciation course and a weekly timesheet, with an admin view to manage agents.
 
+Live at **https://portal.virtualprime.link** (GitHub Pages + Firebase).
+
 ## Features
 
 **Agents**
-- Create an account with email and password; sign in; request a password reset.
-- Training (when the admin turns it on): five days, about 1–2 hours each. Each day has a guide with listen buttons, speaking drills scored by speech recognition, a mock cold call, and an end-of-day test (80% to pass). Passing a day unlocks the next.
-- Timesheet (when the admin turns it on): log shifts with time in, time out and breaks; weekly view with edit and remove.
+- Create an account with email and password; sign in; reset a forgotten password by email.
+- Training (when an admin turns it on): five days, about 1–2 hours each. Each day has a guide with listen buttons, speaking drills scored by speech recognition, a mock cold call, and an end-of-day test (80% to pass). Passing a day unlocks the next.
+- Timesheet (when an admin turns it on): log shifts with time in, time out and breaks; weekly view with edit and remove.
 
-**Admin** (open `#admin` at the end of the address, or click "Admin sign-in")
+**Admins** (click "Admin sign-in", or add `#admin` to the address)
 - See every agent who created an account; turn Training and Timesheet access on or off.
-- Reset a password (gives a one-time temporary password) or remove an agent and their data.
-- Training progress per day, test attempts, and mock-call feedback; unlock all days for an agent.
-- Weekly timesheets for all agents; notifications for sign-ups and reset requests.
+- Email an agent a password reset link, or remove an agent and their data.
+- Training progress per day, test attempts and mock-call feedback; unlock all days for an agent.
+- Weekly timesheets for all agents; notifications for new sign-ups.
 
 ## Course outline
 
 | Day | Topic | Test |
 |---|---|---|
-| 1 | Clear sounds: P/F, B/V, TH, I/EE, S/SH, final consonants | 8 questions + 5 lines read aloud |
+| 1 | Clear sounds: P/F, B/V, TH, I/EE, S/SH, final consonants; call script for the opener | 8 questions + 5 lines read aloud |
 | 2 | Word stress, 13 vs 30, -ed and -s endings | 8 questions + 5 lines read aloud |
 | 3 | Thought groups, linking, contractions, shadowing | 8 questions + 5 lines read aloud |
 | 4 | Intonation, pace, phone numbers, dates, emails, phonetic alphabet | 8 questions + 5 lines read aloud |
@@ -29,38 +31,46 @@ The course content lives in the `COURSE` array near the top of the script in `in
 
 ## Where it runs
 
-| Feature | On claude.ai | Self-hosted (GitHub Pages / your domain) |
+| Feature | portal.virtualprime.link | Copy on claude.ai |
 |---|---|---|
-| Accounts, training progress, timesheets | Claude storage | Firebase (set up below) |
-| Listen buttons | Claude voice | Browser voice |
-| Speaking drills and read-aloud test | Claude dictation | Browser speech recognition (Chrome or Edge) |
-| AI mock call and feedback | Claude | **Not available**: needs a server with an AI API key (an API key must never go in this public code) |
+| Sign-in | Firebase Authentication (email and password) | Checked in the page |
+| Data | Firestore, protected by `firestore.rules` | Claude storage |
+| Listen buttons | Browser voice | Claude voice |
+| Speaking drills and read-aloud test | Browser speech recognition (Chrome or Edge) | Claude dictation |
+| AI mock call and feedback | **Not available**: needs a server with an AI API key | Claude |
 
-## Hosting it yourself
+## One-time Firebase setup
 
-1. **Create a Firebase project** at https://console.firebase.google.com.
-2. **Turn on Firestore**: Build → Firestore Database → Create database.
-3. **Turn on Anonymous sign-in**: Build → Authentication → Sign-in method → Anonymous → Enable.
-4. **Publish the rules**: Firestore → Rules → paste `firestore.rules` → Publish.
-5. **Get the web settings**: Project settings → Your apps → Web app (`</>`) → copy the `firebaseConfig` values into `firebase-config.js` in place of `null`.
-6. **Turn on GitHub Pages**: repo Settings → Pages → Deploy from branch → `main` / root.
-7. **Custom domain**: in Settings → Pages, enter your domain and add the DNS records GitHub shows (a `CNAME` record to `aenexyz.github.io` for a subdomain such as `portal.yourdomain.com`). Tick "Enforce HTTPS".
-8. **Allow the domain in Firebase**: Authentication → Settings → Authorized domains → add your domain.
+Project: `virtualprime-agent-portal`. The web settings are already in `firebase-config.js`.
 
-The test agent created on claude.ai does not exist in Firebase. On your own copy, create an agent account from the sign-in page, then grant access as admin.
+1. **Firestore**: Build → Firestore Database → Create database (production mode).
+2. **Email sign-in**: Build → Authentication → Sign-in method → Email/Password → Enable. Leave Anonymous off.
+3. **Rules**: Firestore Database → Rules → replace everything with the contents of `firestore.rules` → Publish.
+4. **Domain**: Authentication → Settings → Authorized domains → Add `portal.virtualprime.link`.
+5. **Reset emails (optional)**: Authentication → Templates → Password reset → set the sender name to "Virtual Prime".
 
-## Admin sign-in
+### Create your admin account
 
-The default admin username is `admin`; the starting password was shared privately. **Change it before going live.** The page stores only a SHA-256 hash of `username:password` in the `ADMINS` list in `index.html`. To change it, compute the hash of your new `username:password` (lowercase username), for example:
+Admins are added by hand, so nobody can make themselves an admin from the portal.
 
-```
-printf '%s' 'admin:YourNewPassword' | sha256sum
-```
+1. Authentication → Users → **Add user**: enter your email and a strong password.
+2. Copy the new user's **User UID**.
+3. Firestore Database → **Start collection** → Collection ID `admins` → Document ID: paste the UID → add a field `name` (string) with your name → Save.
+4. Open the portal, click **Admin sign-in**, and sign in with that email and password.
 
-and replace the hash in `ADMINS`.
+Repeat for each extra admin.
+
+## GitHub Pages and the domain
+
+1. Repo **Settings → Pages** → Source: Deploy from a branch → `main` / root → Save.
+2. Under **Custom domain**, enter `portal.virtualprime.link` (the `CNAME` file already holds it) → Save.
+3. At your domain registrar, add a DNS record: type `CNAME`, name `portal`, value `aenexyz.github.io`.
+4. When GitHub shows the DNS check as successful, tick **Enforce HTTPS**. DNS can take up to a day to take effect.
 
 ## Security
 
-This version checks passwords inside the web page, and the Firebase rules let any visitor who loads the page read and write the database. That is fine for internal training, but a technical user could open the browser tools and change data (for example, give themselves access or edit scores). A public repository also shows the admin password hash, so use a long, unique admin password.
-
-For real protection, move sign-in to Firebase Authentication (email and password) and write Firestore rules that let agents touch only their own records and let only admin accounts change access, passwords and other agents' data.
+- Passwords are handled by Firebase Authentication; the portal never sees or stores them.
+- `firestore.rules` enforce access on Firebase's servers: agents read and write only their own records, an agent cannot give themselves access, and only admins can change access, see other agents, or remove agents.
+- Removing an agent deletes their training and timesheet data and blocks the account. To delete their login completely, also delete them under Authentication → Users.
+- Known limit: test scores are worked out in the agent's browser, so a technical agent could edit their *own* training record. Making scores tamper-proof would need server-side grading (Firebase Cloud Functions).
+- The `ADMINS` hash in `index.html` is used only by the copy on claude.ai, not by the Firebase site.

@@ -310,7 +310,7 @@ const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const ADMINS={'c3644963c922219fe34eec36c6eb40efd583149f86cab77002f0e0273cf3cac3':'Admin'};
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const pwHash=(email,p)=>sha256('vp|'+email+'|'+p);
-let db=null,tts=null,dict=null,sample=null,loaded=false;
+let db=null,tts=null,dict=null,sample=null,loaded=false,fbAuth=null;
 const S={people:{},progress:{},ts:{},notes:{}};
 let sess=LS.get('vp.sess',{});const saveSess=()=>LS.set('vp.sess',sess);
 const wk0=wkStart(today());
@@ -320,7 +320,7 @@ const dbNote=m=>{$('#dbnote').innerHTML=m?`<div class="dbnote">${esc(m)}</div>`:
 async function W(fn,ok){if(!db){toast('Storage is not available here, so nothing was saved.');return false}
  try{await fn();if(ok)toast(ok);return true}catch(e){console.error(e);toast(e&&/permission|not_granted|denied/i.test(String(e.code||e.message))?'You do not have permission to save here. Ask the portal owner to share it with you as a Contributor.':'Could not save. Check your connection and try again.');return false}}
 const col=c=>db.collection(c);
-const agents=()=>Object.entries(S.people).filter(([,p])=>p.role==='agent').map(([id,p])=>({id,...p})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+const agents=()=>Object.entries(S.people).filter(([,p])=>p.role==='agent'&&!p.removed).map(([id,p])=>({id,...p})).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
 const me=()=>S.people[sess.aid]||{};
 const prog=id=>(S.progress[id]||{days:{}});
 const dayP=(id,n)=>(prog(id).days||{})[n]||{};
@@ -370,12 +370,13 @@ const resLine=key=>{const R=ui.res[key];if(!R)return'';if(!R.said)return`<div cl
 /* ---------- views ---------- */
 function view(){if((location.hash==='#admin')&&!sess.admin)return'adminLogin';
  if(sess.mode==='admin'&&sess.admin)return'admin';
- if(sess.mode==='agent'&&sess.aid){if(!loaded||(db&&!GOT.has('me')))return'loading';if(!S.people[sess.aid]){return'login'}return'agent'}
+ if(sess.mode==='agent'&&sess.aid){if(!loaded||(db&&!GOT.has('me')))return'loading';if(!S.people[sess.aid]){return fbAuth?'setup':'login'}if(S.people[sess.aid].removed)return'removed';return'agent'}
  return'login'}
 let lastView='';
 function render(){sync();const v=view();lastView=v;const app=$('#app');
  if(v==='loading'){app.innerHTML=`<div class="login"><p class="mute">Loading your workspace…</p></div>`;return}
  if(v==='login'||v==='adminLogin'){app.innerHTML=loginHTML(v);return}
+ if(v==='setup'||v==='removed'){app.innerHTML=`<div class="login"><div class="lcard"><div class="glow"><img src="${LOGO}" alt="Virtual Prime"></div><div class="lform" style="text-align:center">${v==='setup'?'<p>Setting up your account…</p><p class="small mute">If this takes more than a few seconds, sign out and sign in again.</p>':'<h2>Your account was removed</h2><p class="small mute">Contact your Virtual Prime admin if you think this is a mistake.</p>'}<button class="btn ghost" style="color:#eef3ff" data-act="signout">Sign out</button></div></div></div>`;return}
  let tabs=[];
  if(v==='admin')tabs=[['agents','Agents'],['training','Training progress'],['timesheets','Timesheets']];
  else{const ac=me().access||{};if(ac.training)tabs.push(['training','Training']);if(ac.timesheet)tabs.push(['timesheet','Timesheet']);if(!tabs.some(t=>t[0]===ui.tab))ui.tab=tabs[0]?tabs[0][0]:''}
@@ -398,23 +399,44 @@ function header(v){const label=v==='admin'?'Admin':'Agent';const name=v==='admin
  <div class="who"><span class="pill">${label} · ${esc(name||'')}</span>${v==='admin'?`<button class="btn sm bell" data-act="bell" aria-label="Notifications">Notifications<i id="bellN"${u?'':' hidden'}>${u}</i></button>`:''}
  <button class="btn sm" data-act="signout">Sign out</button></div></header>`}
 
-function loginHTML(v){const adm=v==='adminLogin';const m=ui.loginMode;const cr=m==='create',fg=m==='forgot',np=m==='newpw';
- const fields=adm?`<label class="f"><span class="req">Username</span><input name="user" required autocomplete="username" autocapitalize="off" spellcheck="false"></label><label class="f"><span class="req">Password</span><input name="pass" type="password" required autocomplete="current-password"></label>`
+function loginHTML(v){const adm=v==='adminLogin';const m=adm?'admin':ui.loginMode;const cr=m==='create',fg=m==='forgot',np=m==='newpw';
+ const fields=adm?`<label class="f"><span class="req">${fbAuth?'Email':'Username'}</span><input name="${fbAuth?'email':'user'}" ${fbAuth?'type="email"':''} required autocomplete="username" autocapitalize="off" spellcheck="false"></label><label class="f"><span class="req">Password</span><input name="pass" type="password" required autocomplete="current-password"></label>`
  :fg?(ui.resetSent?'':`<label class="f"><span class="req">Email</span><input name="email" type="email" required autocomplete="email"></label>`)
  :np?`<label class="f"><span class="req">New password</span><input name="pass" type="password" required minlength="6" autocomplete="new-password"><small>At least 6 characters.</small></label><label class="f"><span class="req">Confirm new password</span><input name="pass2" type="password" required minlength="6" autocomplete="new-password"></label>`
  :`${cr?`<label class="f"><span class="req">Full name</span><input name="name" required autocomplete="name"></label>`:''}<label class="f"><span class="req">Email</span><input name="email" type="email" required autocomplete="email"></label>
  <label class="f"><span class="req">${cr?'Create a password':'Password'}</span><input name="pass" type="password" required minlength="6" autocomplete="${cr?'new-password':'current-password'}">${cr?'<small>At least 6 characters.</small>':''}</label>
  ${cr?`<label class="f"><span class="req">Confirm password</span><input name="pass2" type="password" required minlength="6" autocomplete="new-password"></label>`:''}`;
- const title=adm?['Admin sign-in','Manage agents, access, training results and timesheets.']:fg?['Reset your password','Enter the email you sign in with. Your admin will give you a temporary password.']:np?['Choose a new password',`Hi ${esc(ui.pending&&ui.pending.name||'')}, you signed in with a temporary password. Choose your own to continue.`]:cr?['Create your agent account','Your admin will give you access to Training and Timesheet.']:['Welcome to Virtual Prime','Sign in to your agent account for training and timesheets.'];
+ const title=adm?['Admin sign-in','Manage agents, access, training results and timesheets.']:fg?['Reset your password',fbAuth?'Enter the email you sign in with and we will email you a link to choose a new password.':'Enter the email you sign in with. Your admin will give you a temporary password.']:np?['Choose a new password',`Hi ${esc(ui.pending&&ui.pending.name||'')}, you signed in with a temporary password. Choose your own to continue.`]:cr?['Create your agent account','Your admin will give you access to Training and Timesheet.']:['Welcome to Virtual Prime','Sign in to your agent account for training and timesheets.'];
  return`<div class="login"><div class="lcard"><div class="glow"><img src="${LOGO}" alt="Virtual Prime"></div>
  <div><h1>${title[0]}</h1><p class="mute">${title[1]}</p></div>
- ${fg&&ui.resetSent?`<div class="lform" role="status"><b>Request sent</b><p class="small mute">Your admin has been notified. Once they give you a temporary password, sign in with it and choose a new one.</p><button class="btn ghost" style="color:#eef3ff" data-act="loginMode" data-k="signin">Back to sign in</button></div>`:
- `<form class="lform" id="loginForm" data-adm="${adm?1:''}" data-mode="${adm?'admin':m}">${fields}<p class="err" id="loginErr" role="alert"></p>
+ ${fg&&ui.resetSent?`<div class="lform" role="status"><b>${fbAuth?'Check your email':'Request sent'}</b><p class="small mute">${fbAuth?'If an account uses that email, a reset link is on its way. It can take a minute; check your spam folder too.':'Your admin has been notified. Once they give you a temporary password, sign in with it and choose a new one.'}</p><button class="btn ghost" style="color:#eef3ff" data-act="loginMode" data-k="signin">Back to sign in</button></div>`:
+ `<form class="lform" id="loginForm" data-adm="${adm?1:''}" data-mode="${adm?'admin':m}">${fields}<p class="err" id="loginErr" role="alert">${esc(ui.loginErr||'')}</p>
  <button class="btn acc" type="submit">${adm?'Sign in as admin':cr?'Create account':fg?'Request password reset':np?'Save and continue':'Sign in'}</button>
  ${adm?'':(fg||np)?`<p class="small mute" style="text-align:center"><button type="button" class="btn link" data-act="loginMode" data-k="signin">Back to sign in</button></p>`:cr?`<p class="small mute" style="text-align:center">Already have an account? <button type="button" class="btn link" data-act="loginMode" data-k="signin">Sign in</button></p>`:`<p class="small mute" style="text-align:center">New agent? <button type="button" class="btn link" data-act="loginMode" data-k="create">Create an account</button><br><button type="button" class="btn link" data-act="loginMode" data-k="forgot">Forgot your password?</button></p>`}</form>`}
  <p class="small">${adm?`<button class="btn link" style="color:#9fbcff" data-act="leaveAdmin">Back to agent sign-in</button>`:`<a href="#admin" style="color:#9fbcff">Admin sign-in</a>`}</p></div></div>`}
 
-async function login(form){const fd=Object.fromEntries(new FormData(form));const err=$('#loginErr');const fail=m=>{err.textContent=m};const mode=form.dataset.mode;
+const AUTHMSG={'auth/invalid-credential':'Incorrect email or password.','auth/invalid-login-credentials':'Incorrect email or password.','auth/wrong-password':'Incorrect email or password.','auth/user-not-found':'Incorrect email or password.','auth/invalid-email':'Enter a valid email address.','auth/email-already-in-use':'An account with this email already exists. Sign in instead.','auth/weak-password':'Choose a stronger password (at least 6 characters).','auth/too-many-requests':'Too many attempts. Wait a few minutes, or reset your password.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/user-disabled':'This account has been turned off. Contact your admin.'};
+const authMsg=e=>AUTHMSG[e&&e.code]||'Something went wrong. Try again.';
+async function fbLogin(fd,mode,form,fail){const email=String(fd.email||'').trim().toLowerCase();const pass=String(fd.pass||'');const btn=form.querySelector('button[type=submit]');
+ if(!/^\S+@\S+\.\S+$/.test(email))return fail('Enter a valid email address.');
+ if(mode==='forgot'){try{await fbAuth.sendPasswordResetEmail(email)}catch(e){if(e.code!=='auth/user-not-found')return fail(authMsg(e))}ui.resetSent=true;render();return}
+ if(pass.length<6)return fail('Passwords are at least 6 characters.');
+ if(btn)btn.disabled=true;
+ try{if(mode==='create'){const name=String(fd.name||'').trim();if(!name)return fail('Enter your full name.');if(pass!==String(fd.pass2||''))return fail('The two passwords do not match.');
+   const cr=await fbAuth.createUserWithEmailAndPassword(email,pass);const u=cr.user;
+   await db.collection('people').doc(u.uid).set({role:'agent',name,email:u.email,createdAt:Date.now(),access:{training:false,timesheet:false}});
+   try{await db.collection('notes').add({kind:'signup',pid:u.uid,text:`${name} created an agent account`,at:Date.now(),read:false})}catch(e){}
+   ui.loginMode='signin';return}
+  const cr=await fbAuth.signInWithEmailAndPassword(email,pass);
+  if(mode==='admin'){const d=await db.collection('admins').doc(cr.user.uid).get();if(!d.exists){await fbAuth.signOut();return fail('This account is not an admin. Use the agent sign-in.')}}
+  ui.loginMode='signin'}
+ catch(e){console.error(e);fail(e&&e.code&&e.code.startsWith('auth/')?authMsg(e):'Could not finish. Check your connection and try again.')}
+ finally{if(btn&&document.contains(btn))btn.disabled=false}}
+async function onAuth(u){if(!u){if(sess.mode){sess={};saveSess()}return}
+ let adm=null;try{const d=await db.collection('admins').doc(u.uid).get();if(d.exists)adm=d.data()||{}}catch(e){console.error(e)}
+ if(adm){sess={mode:'admin',admin:{name:adm.name||u.email}};if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)}else sess={mode:'agent',aid:u.uid};saveSess()}
+async function login(form){const fd=Object.fromEntries(new FormData(form));const err=$('#loginErr');const fail=m=>{ui.loginErr=m;if(err)err.textContent=m};const mode=form.dataset.mode;ui.loginErr='';
+ if(fbAuth)return fbLogin(fd,mode,form,fail);
  if(mode==='admin'){let h='';try{h=await sha256(String(fd.user||'').trim().toLowerCase()+':'+String(fd.pass||''))}catch(e){return fail('This browser cannot check the password.')}
   if(!ADMINS[h]){form.pass.value='';return fail('Incorrect username or password.')}
   sess={mode:'admin',admin:{name:String(fd.user).trim()}};saveSess();history.replaceState(null,'',location.pathname+location.search);ui.atab='agents';render();return}
@@ -572,7 +594,7 @@ function tsListHTML(){const es=tsList().filter(e=>e.pid===sess.aid&&e.wk===ui.fw
 /* ---------- admin ---------- */
 function adminAgentsHTML(){const all=agents();const q=ui.q.trim().toLowerCase();const xs=all.filter(p=>!q||[p.name,p.email].join(' ').toLowerCase().includes(q));
  const tr=all.filter(p=>p.access&&p.access.training).length,ts=all.filter(p=>p.access&&p.access.timesheet).length,rr=all.filter(p=>p.resetRequestedAt).length;
- return`<section class="card"><div><h2>Agents</h2><p class="mute">Everyone who created an account. Turn on Training and Timesheet access, reset passwords, or remove agents.</p></div>
+ return`<section class="card"><div><h2>Agents</h2><p class="mute">Everyone who created an account. Turn on Training and Timesheet access, ${fbAuth?'email a password reset link':'reset passwords'}, or remove agents.</p></div>
  <div class="stats"><div class="stat"><span>Agents</span><b>${all.length}</b></div><div class="stat"><span>Training access</span><b>${tr}</b></div><div class="stat"><span>Timesheet access</span><b>${ts}</b></div><div class="stat"><span>Reset requests</span><b>${rr}</b></div></div>
  <input id="agQ" type="search" placeholder="Search by name or email" value="${esc(ui.q)}">
  <div id="agList">${agentRows(xs,all.length)}</div></section>`}
@@ -617,8 +639,8 @@ function renderModal(){const el=$('#modal');const m=ui.modal;if(!m){el.innerHTML
 /* ---------- actions ---------- */
 const ACT={
  tab:d=>{if(lastView==='admin')ui.atab=d.k;else{ui.tab=d.k;ui.day=0}ui.confirm='';render()},
- signout:()=>{try{if(ui.rec)dict.stop()}catch(e){}ui.rec=null;sess={};saveSess();ui.mock=null;ui.test=null;ui.modal=null;ui.bellOpen=false;ui.loginMode='signin';ui.day=0;ui.tab='';render()},
- loginMode:d=>{ui.loginMode=d.k;ui.resetSent=false;if(d.k!=='newpw')ui.pending=null;render();setTimeout(()=>$('#loginForm input')?.focus(),0)},
+ signout:()=>{try{if(ui.rec)dict.stop()}catch(e){}ui.rec=null;sess={};saveSess();if(fbAuth)fbAuth.signOut().catch(()=>{});ui.mock=null;ui.test=null;ui.modal=null;ui.bellOpen=false;ui.loginMode='signin';ui.day=0;ui.tab='';render()},
+ loginMode:d=>{ui.loginMode=d.k;ui.resetSent=false;ui.loginErr='';if(d.k!=='newpw')ui.pending=null;render();setTimeout(()=>$('#loginForm input')?.focus(),0)},
  leaveAdmin:()=>{history.replaceState(null,'',location.pathname+location.search);render()},
  bell:()=>{ui.bellOpen=!ui.bellOpen;renderMain()},
  readAll:async()=>{for(const[id,n]of Object.entries(S.notes))if(!n.read)await W(()=>col('notes').doc(id).update({read:true}))},
@@ -645,11 +667,12 @@ const ACT={
  wk:d=>{ui[d.k]=+d.d===0?wk0:addD(ui[d.k],+d.d);render()},
  access:async d=>{const p=S.people[d.id];if(!p)return;const ac={training:false,timesheet:false,...(p.access||{})};ac[d.k]=!ac[d.k];await W(()=>col('people').doc(d.id).update({access:ac}),`${d.k==='training'?'Training':'Timesheet'} access ${ac[d.k]?'given to':'removed for'} ${p.name}`)},
  unlockAll:async d=>{const p=S.people[d.id];if(!p)return;await W(()=>col('people').doc(d.id).update({unlockAll:!p.unlockAll}),p.unlockAll?'Days unlock one at a time again':'All days unlocked')},
- resetPw:async d=>{const p=S.people[d.id];if(!p)return;const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=crypto.getRandomValues(new Uint8Array(6));const pw='VP-'+[...r].map(x=>A[x%A.length]).join('');
+ resetPw:async d=>{const p=S.people[d.id];if(!p)return;if(fbAuth){try{await fbAuth.sendPasswordResetEmail(p.email);toast(`Password reset link emailed to ${p.email}`)}catch(e){toast(authMsg(e))}return}const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=crypto.getRandomValues(new Uint8Array(6));const pw='VP-'+[...r].map(x=>A[x%A.length]).join('');
   const h=await pwHash(p.email,pw);if(await W(()=>col('people').doc(d.id).update({pw:h,mustChange:true,resetRequestedAt:0}))){ui.modal={k:'temp',id:d.id,pw};renderModal()}},
  copyPw:async()=>{try{await navigator.clipboard.writeText(ui.modal.pw);toast('Copied')}catch(e){toast('Copy failed: select the password and copy it.')}},
  rmAgent:async d=>{ui.confirm='';const nm=S.people[d.id]?.name||'Agent';const ok=await W(async()=>{for(const c of['timesheets','notes']){const q=await col(c).where('pid','==',d.id).get();for(const x of q.docs)await col(c).doc(x.id).delete()}
-   await col('progress').doc(d.id).delete();await col('people').doc(d.id).delete()},`${nm} was removed`);if(!ok)renderMain()},
+   await col('progress').doc(d.id).delete();const p=S.people[d.id]||{};
+   if(fbAuth)await col('people').doc(d.id).set({role:'agent',name:p.name||'',email:p.email||'',createdAt:p.createdAt||0,access:{training:false,timesheet:false},removed:true,removedAt:Date.now()});else await col('people').doc(d.id).delete()},fbAuth?`${nm} was removed and can no longer use the portal`:`${nm} was removed`);if(!ok)renderMain()},
  resetProg:async d=>{ui.confirm='';await W(()=>col('progress').doc(d.id).delete(),'Training progress cleared')},
  openProg:d=>{ui.confirm='';ui.modal={k:'prog',id:d.id};renderModal()},openTs:d=>{ui.modal={k:'ts',id:d.id};renderModal()},
  closeModal:()=>{ui.modal=null;ui.confirm='';renderModal()},
@@ -671,7 +694,7 @@ function derive(){const mg=pre=>Object.assign({},...Object.keys(R).filter(k=>k.s
  S.people=R.people||R.me||{};S.progress=R.progress||R.myprog||{};S.ts=mg('ts:');S.notes=R.notes||{}}
 function needs(){const n={};if(!db)return n;
  if(sess.mode==='admin'&&sess.admin){n.people=()=>col('people');n.progress=()=>col('progress');n.notes=()=>col('notes').orderBy('at','desc').limit(40);n['ts:'+ui.aweek]=()=>col('timesheets').where('wk','==',ui.aweek)}
- else if(sess.mode==='agent'&&sess.aid){const a=sess.aid;n.me=()=>col('people').doc(a);n.myprog=()=>col('progress').doc(a);n['ts:'+a+'|'+ui.fweek]=()=>col('timesheets').where('pw','==',a+'|'+ui.fweek)}
+ else if(sess.mode==='agent'&&sess.aid){const a=sess.aid;n.me=()=>col('people').doc(a);n.myprog=()=>col('progress').doc(a);n['ts:'+a+'|'+ui.fweek]=()=>fbAuth?col('timesheets').where('pid','==',a).where('wk','==',ui.fweek):col('timesheets').where('pw','==',a+'|'+ui.fweek)}
  return n}
 let loadTimer=null;
 function sync(){if(!db)return;const n=needs();
@@ -681,14 +704,14 @@ function sync(){if(!db)return;const n=needs();
    e=>{console.error(k,e);GOT.add(k);dbNote('Lost connection to storage. Reopen the portal to reconnect.');onData()});if(SUBS[k])SUBS[k]=un;else try{un()}catch(e){}}
  derive();clearTimeout(loadTimer);loadTimer=setTimeout(()=>{if(Object.keys(n).some(k=>!GOT.has(k)))dbNote('Still connecting to storage… Data may take a moment to appear.')},10000)}
 function onData(){if(Object.keys(SUBS).every(k=>GOT.has(k))){clearTimeout(loadTimer);if(/Still connecting/.test($('#dbnote').textContent))dbNote('')}
- if(sess.mode==='agent'&&GOT.has('me')&&!S.people[sess.aid]){sess={};saveSess();toast('Your account was removed. Contact your admin.')}
+ if(!fbAuth&&sess.mode==='agent'&&GOT.has('me')&&!S.people[sess.aid]){sess={};saveSess();toast('Your account was removed. Contact your admin.')}
  if(view()!==lastView)render();else if(ui.rec||(ui.mock&&ui.mock.status!=='done'&&lastView==='agent'&&ui.dtab==='mock'))return;else if(lastView==='agent'){const ac=me().access||{};const want=[ac.training&&'training',ac.timesheet&&'timesheet'].filter(Boolean);const have=[...document.querySelectorAll('.tabs [data-k]')].map(b=>b.dataset.k);if(want.join()!==(have.length?have.join():ui.tab))render();else renderMain()}else renderMain()}
 
 render();
 const FBV='10.12.2';
 const loadJS=src=>new Promise((ok,no)=>{const el=document.createElement('script');el.src=src;el.onload=ok;el.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(el)});
-async function firebaseDB(cfg){if(!window.firebase||!window.firebase.initializeApp){for(const m of['app','auth','firestore'])await loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`)}
- const fb=window.firebase;const app=fb.apps.length?fb.app():fb.initializeApp(cfg);await app.auth().signInAnonymously();return app.firestore()}
+async function firebaseInit(cfg){if(!window.firebase||!window.firebase.initializeApp){for(const m of['app','auth','firestore'])await loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`)}
+ const fb=window.firebase;const app=fb.apps.length?fb.app():fb.initializeApp(cfg);return{db:app.firestore(),auth:app.auth()}}
 function webTts(){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return null;
  const pick=()=>{const vs=speechSynthesis.getVoices();return vs.find(v=>/^en-US/i.test(v.lang)&&/Google|Natural|Samantha|Aria|Jenny/i.test(v.name))||vs.find(v=>/^en-US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))};
  return{speak(t,o={}){return new Promise((ok,no)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.lang='en-US';u.rate=o.rate||1;const v=pick();if(v)u.voice=v;u.onend=ok;u.onerror=e=>no({code:e.error});speechSynthesis.speak(u)})},stop(){speechSynthesis.cancel()}}}
@@ -700,10 +723,12 @@ function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
   stop(){return new Promise(ok=>{if(!r)return ok();stopOk=ok;try{r.stop()}catch(e){ok()}})},onPartial(f){h.p=f},onFinal(f){h.f=f},onState(f){h.s=f}}}
 (async()=>{loaded=false;const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
  const cfg=window.VP_FIREBASE_CONFIG;const useFb=!!(cfg&&cfg.apiKey&&cfg.projectId);
- [db,tts,dict,sample]=await Promise.all([useFb?firebaseDB(cfg).catch(e=>{console.error(e);return null}):use('db'),use('tts'),use('dictation'),use('sample')]);
+ let fbr=null;[fbr,tts,dict,sample]=await Promise.all([useFb?firebaseInit(cfg).catch(e=>{console.error(e);return null}):use('db').then(d=>({db:d})),use('tts'),use('dictation'),use('sample')]);
+ db=fbr&&fbr.db||null;fbAuth=fbr&&fbr.auth||null;
+ if(fbAuth)await new Promise(ok=>{let first=true;fbAuth.onAuthStateChanged(async u=>{await onAuth(u);if(first){first=false;ok()}else render()})});
  if(!window.claude){tts=tts||webTts();dict=dict||webDict()}
  loaded=true;wireDict();
- if(!db)dbNote(useFb?'Could not connect to Firebase. Check firebase-config.js, and that Firestore and Anonymous sign-in are turned on in your Firebase project.':window.claude?'Saving is not available in this view. Open the portal on claude.ai while signed in.':'Saving is not set up on this copy. Add your Firebase project settings to firebase-config.js (see the README).');
+ if(!db)dbNote(useFb?'Could not connect to Firebase. Check firebase-config.js, and that Firestore and Email/Password sign-in are turned on in your Firebase project.':window.claude?'Saving is not available in this view. Open the portal on claude.ai while signed in.':'Saving is not set up on this copy. Add your Firebase project settings to firebase-config.js (see the README).');
  render()})();
 }
 </script>

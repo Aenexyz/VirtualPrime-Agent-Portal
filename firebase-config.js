@@ -1,23 +1,16 @@
 // Virtual Prime Portal: database settings.
 //
-// Leave this as null when the portal runs on claude.ai (it uses Claude's built-in storage there).
-// To host the portal yourself (GitHub Pages or your own domain), paste your Firebase web app
-// settings below. The README explains where to find them.
+// Firebase settings for the self-hosted portal (portal.virtualprime.link).
+// The copy on claude.ai keeps this as null and uses Claude's built-in storage instead.
 //
 // These settings are not secret: Firebase web settings are designed to be public.
-// Access is controlled by the rules in firestore.rules.
-
-window.VP_FIREBASE_CONFIG = null;
-
-/* Example: replace null above with your own settings, like this:
+// Access is controlled by Firebase sign-in and the rules in firestore.rules.
 
 window.VP_FIREBASE_CONFIG = {
-  apiKey: "AIza...",
-  authDomain: "your-project.firebaseapp.com",
-  projectId: "your-project",
-  storageBucket: "your-project.appspot.com",
-  messagingSenderId: "123456789012",
-  appId: "1:123456789012:web:abc123def456"
+  apiKey: "AIzaSyBWwQP1Bdjphoclk8G0ght1bO_s9FhiPCQ",
+  authDomain: "virtualprime-agent-portal.firebaseapp.com",
+  projectId: "virtualprime-agent-portal",
+  storageBucket: "virtualprime-agent-portal.firebasestorage.app",
+  messagingSenderId: "804580349739",
+  appId: "1:804580349739:web:c080562d6664d78e8e176e"
 };
-
-*/

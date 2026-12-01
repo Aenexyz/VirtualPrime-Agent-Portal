@@ -1,11 +1,57 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Basic rules: any visitor who loads the portal (signed in anonymously) can read and write.
-    // This keeps out scripts that never load the page, but it does NOT stop a determined visitor
-    // from editing data directly. See "Security" in README.md.
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function myProfile() { return get(/databases/$(database)/documents/people/$(request.auth.uid)).data; }
+    function hasAccess(k) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/people/$(request.auth.uid))
+        && myProfile().get('removed', false) != true
+        && myProfile().get('access', {}).get(k, false) == true;
+    }
+
+    // Admin accounts: created by hand in the Firebase console (see README). Nobody can add one from the portal.
+    match /admins/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Agent profiles. An agent can create only their own profile, with no access, and cannot change it later.
+    // Only admins can give access, change or remove agents.
+    match /people/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['role', 'name', 'email', 'createdAt', 'access'])
+        && request.resource.data.role == 'agent'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.access == {'training': false, 'timesheet': false};
+      allow update, delete: if isAdmin();
+    }
+
+    // Training progress: one document per agent. Agents with Training access write their own.
+    match /progress/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create, update: if isAdmin() || (isMe(uid) && hasAccess('training'));
+      allow delete: if isAdmin();
+    }
+
+    // Timesheet entries. Agents with Timesheet access manage only their own entries.
+    match /timesheets/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.pid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.pid == request.auth.uid && hasAccess('timesheet');
+      allow update: if isAdmin() || (signedIn() && resource.data.pid == request.auth.uid
+        && request.resource.data.pid == request.auth.uid && hasAccess('timesheet'));
+      allow delete: if isAdmin() || (signedIn() && resource.data.pid == request.auth.uid);
+    }
+
+    // Admin notifications. An agent can only post their own sign-up notice.
+    match /notes/{id} {
+      allow create: if signedIn() && request.resource.data.pid == request.auth.uid && request.resource.data.kind == 'signup';
+      allow read, update, delete: if isAdmin();
     }
   }
 }
