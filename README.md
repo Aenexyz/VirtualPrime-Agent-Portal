@@ -9,6 +9,9 @@ Live at **https://portal.virtualprime.link** (GitHub Pages + Firebase).
 **Agents**
 - Create an account in two steps: name, email and password, then phone number, city and country, time zone, available days and hours, work experience (BPO, freelancing, or a "no experience yet" tickbox), skills and strengths, and tools. New agents get Training access straight away.
 - Profile tab: a portfolio generated from those answers and their training results (summary, availability with US Eastern conversion, experience, skills, tools, day-by-day scores). Agents can edit it any time.
+- Profile photo: upload at sign-up or on the Profile tab (cropped to a square and compressed).
+- Upwork profile link (optional), shown as a "View Upwork profile" button.
+- Day 5 call on the profile: agents can retake the Day 5 mock call as often as they like; their best-scoring call (or one they choose) shows on their portfolio. On portal.virtualprime.link, guided calls get a clarity score from how clearly speech recognition heard the script lines.
 - Sign in; reset a forgotten password by email.
 - Training (when an admin turns it on): five days, about 1–2 hours each. Each day has a guide with listen buttons, speaking drills scored by speech recognition, a mock cold call with the day's call script shown beside it, and an end-of-day test (80% to pass). Passing a day unlocks the next.
 - Timesheet (when an admin turns it on): log shifts with time in, time out and breaks; weekly view with edit and remove.
@@ -19,6 +22,7 @@ Live at **https://portal.virtualprime.link** (GitHub Pages + Firebase).
 - Email an agent a password reset link, or remove an agent and their data.
 - Training progress per day, test attempts and mock-call feedback; unlock all days for an agent.
 - Weekly timesheets for all agents; notifications for new sign-ups.
+- Share an agent's profile via link: a public page for clients with no email or phone number, training results as star ratings, the Upwork button and the agent's Day 5 call. Update or turn off the link at any time. (Share links work on portal.virtualprime.link.)
 - Call recordings: every Day 5 mock call is saved; listen, download the audio (.webm) and transcript (.txt), or delete.
 
 ## Course outline

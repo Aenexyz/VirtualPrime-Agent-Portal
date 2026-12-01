@@ -23,7 +23,7 @@ service cloud.firestore {
     // Agents can edit their own portfolio answers, but never their role, email, access or removed status.
     // Only admins can change access or remove agents.
     function profileKeys() {
-      return ['name', 'phone', 'location', 'tz', 'avail', 'bpo', 'skills', 'tools', 'toolsOther', 'about', 'profileAt'];
+      return ['name', 'phone', 'location', 'tz', 'avail', 'bpo', 'skills', 'tools', 'toolsOther', 'about', 'profileAt', 'thumb', 'photoAt', 'upwork', 'featuredRec'];
     }
     function validProfile(d) {
       return d.name is string && d.name.size() > 0 && d.name.size() <= 100
@@ -32,7 +32,10 @@ service cloud.firestore {
         && (!('about' in d) || (d.about is string && d.about.size() <= 600))
         && (!('toolsOther' in d) || (d.toolsOther is string && d.toolsOther.size() <= 300))
         && (!('skills' in d) || (d.skills is list && d.skills.size() <= 30))
-        && (!('tools' in d) || (d.tools is list && d.tools.size() <= 40));
+        && (!('tools' in d) || (d.tools is list && d.tools.size() <= 40))
+        && (!('thumb' in d) || (d.thumb is string && d.thumb.size() <= 30000))
+        && (!('upwork' in d) || (d.upwork is string && d.upwork.size() <= 300))
+        && (!('featuredRec' in d) || (d.featuredRec is string && d.featuredRec.size() <= 64));
     }
     match /people/{uid} {
       allow read: if isMe(uid) || isAdmin();
@@ -47,6 +50,24 @@ service cloud.firestore {
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(profileKeys())
             && validProfile(request.resource.data));
       allow delete: if isAdmin();
+    }
+
+    // Profile photos (about 400 px JPEG). Agents manage their own; admins can read and remove them.
+    match /photos/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create, update: if isMe(uid)
+        && exists(/databases/$(database)/documents/people/$(request.auth.uid))
+        && myProfile().get('removed', false) != true
+        && request.resource.data.photo is string && request.resource.data.photo.size() <= 400000;
+      allow delete: if isMe(uid) || isAdmin();
+    }
+
+    // Shared agent profiles: a public snapshot with no email or phone, opened by its unguessable link.
+    // Anyone can open one link; nobody can list them; only admins create, update or remove them.
+    match /shares/{token} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update, delete: if isAdmin();
     }
 
     // Training progress: one document per agent. Agents with Training access write their own.
@@ -65,16 +86,25 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && resource.data.pid == request.auth.uid);
     }
 
-    // Day 5 call recordings: the agent saves their own; only admins can list, play, download or delete them.
+    // Day 5 call recordings: the agent saves and plays their own; admins can list, play, download or delete all.
     match /recordings/{rid} {
       allow create: if signedIn() && request.resource.data.pid == request.auth.uid && hasAccess('training');
-      allow read, delete: if isAdmin();
+      allow read: if isAdmin() || (signedIn() && resource.data.pid == request.auth.uid);
+      allow delete: if isAdmin();
     }
     // Audio for a recording, split into pieces under Firestore's 1 MB document limit.
     match /recparts/{id} {
       allow create: if signedIn() && request.resource.data.pid == request.auth.uid && hasAccess('training')
         && request.resource.data.d is string && request.resource.data.d.size() <= 800000;
-      allow read, delete: if isAdmin();
+      allow read: if isAdmin() || (signedIn() && resource.data.pid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // Audio of the call recording on a shared profile: opened by its link only; only admins write it.
+    match /sharerec/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update, delete: if isAdmin();
     }
 
     // Admin notifications. An agent can only post their own sign-up notice.

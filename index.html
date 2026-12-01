@@ -139,6 +139,14 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
 .tdays{display:grid;gap:6px}.tdays div{display:grid;grid-template-columns:52px 52px minmax(0,1fr);gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--panel);font-size:14px}.tdays div.ok{background:var(--okBg)}.tdays b{text-align:right}.tdays small{color:var(--mute)}
 @media(max-width:760px){.pfhead{grid-template-columns:auto minmax(0,1fr)}.pfbadge{grid-column:1/-1}.pfbody{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+.pfhead img.pfav{object-fit:cover;background:#1b2f66}.pfav.sm{width:64px;height:64px;font-size:22px;border-radius:50%;object-fit:cover;background:var(--navy);color:#cfe0ff;display:grid;place-items:center;font-weight:800;font-family:Montserrat;flex:none}
+img.avatar{object-fit:cover}
+.sharebox{border:1.5px solid var(--acc);background:var(--accBg);border-radius:14px;padding:14px 16px;display:grid;gap:10px}.sharebox p{margin:0}
+.stars{font-size:20px;letter-spacing:2px;line-height:1;background:linear-gradient(90deg,#f5b301 var(--p),light-dark(#d5dbe6,#34405e) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.tstr{display:grid;gap:8px}.tstr div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:var(--panel);font-size:15px;font-weight:500}
+.recbox [data-act=recPlay],.recbox [data-act=pubPlay]{justify-self:start}.recbox{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--panel)}.recbox p{margin:0}
+.btn.upw{background:#14a800;border-color:#14a800;color:#fff;text-decoration:none}.pfbadge{display:grid;gap:8px;justify-items:end}
+@media(max-width:760px){.pfbadge{justify-items:start}}
 /* call layout */
 .callwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}.cmain{display:grid;gap:16px}
 .sside{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto}.sside .sline{grid-template-columns:minmax(0,1fr) auto;background:var(--bg)}.sside .sline.you{background:var(--accBg)}.sside .swho{grid-column:1/-1}
@@ -377,10 +385,10 @@ const adminEmail=u=>{u=String(u||'').trim().toLowerCase();return u.includes('@')
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const pwHash=(email,p)=>sha256('vp|'+email+'|'+p);
 let db=null,tts=null,dict=null,sample=null,dls=null,loaded=false,fbAuth=null;
-const S={people:{},progress:{},ts:{},notes:{},recs:{}};
+const S={people:{},progress:{},ts:{},notes:{},recs:{},myphoto:{},myrecs:{}};
 let sess=LS.get('vp.sess',{});const saveSess=()=>LS.set('vp.sess',sess);
 const wk0=wkStart(today());
-const ui={loginMode:'signin',atab:'agents',tab:'',day:0,dtab:'guide',aweek:wk0,fweek:wk0,q:'',confirm:'',modal:null,bellOpen:false,rec:null,res:{},test:null,mock:null,tsEdit:null,ts:null,aud:{},audBusy:''};
+const ui={loginMode:'signin',atab:'agents',tab:'',day:0,dtab:'guide',aweek:wk0,fweek:wk0,q:'',confirm:'',modal:null,bellOpen:false,rec:null,res:{},test:null,mock:null,tsEdit:null,ts:null,aud:{},audBusy:'',ph:{},shareBusy:''};
 const toast=m=>{const t=$('#toast');t.innerHTML=`<div class="toast" role="status">${esc(m)}</div>`;clearTimeout(toast.h);toast.h=setTimeout(()=>t.innerHTML='',3600)};
 const dbNote=m=>{$('#dbnote').innerHTML=m?`<div class="dbnote">${esc(m)}</div>`:''};
 async function W(fn,ok){if(!db){toast('Storage is not available here, so nothing was saved.');return false}
@@ -434,13 +442,15 @@ const resLine=key=>{const R=ui.res[key];if(!R)return'';if(!R.said)return`<div cl
  const g=R.ratio>=.99;return`<div class="res"><span class="badge ${g?'ok':'warn'}">${g?'Clear':'Try again'} · ${pct(R.ratio)}%</span> ${R.html}<br><span class="small mute">Heard: “${esc(R.said)}”</span></div>`};
 
 /* ---------- views ---------- */
-function view(){if((location.hash==='#admin')&&!sess.admin)return'adminLogin';
+function view(){if(/^#share-[A-Za-z0-9]+$/.test(location.hash))return'share';if((location.hash==='#admin')&&!sess.admin)return'adminLogin';
  if(sess.mode==='admin'&&sess.admin)return'admin';
  if(sess.mode==='agent'&&sess.aid){if(!loaded||(db&&!GOT.has('me')))return'loading';if(!S.people[sess.aid]){return fbAuth?'setup':'login'}if(S.people[sess.aid].removed)return'removed';return'agent'}
  return'login'}
 let lastView='';
 function render(){sync();const v=view();lastView=v;const app=$('#app');
  if(v==='loading'){app.innerHTML=`<div class="login"><p class="mute">Loading your workspace…</p></div>`;return}
+ if(v==='share'){app.innerHTML=shareHTML();return}
+ ui.shareTok=null;ui.shareDoc=undefined;
  if(v==='login'||v==='adminLogin'){app.innerHTML=loginHTML(v);return}
  if(v==='setup'||v==='removed'){app.innerHTML=`<div class="login"><div class="lcard"><div class="glow"><img src="${LOGO}" alt="Virtual Prime"></div><div class="lform" style="text-align:center">${v==='setup'?'<p>Setting up your account…</p><p class="small mute">If this takes more than a few seconds, sign out and sign in again.</p>':'<h2>Your account was removed</h2><p class="small mute">Contact your Virtual Prime admin if you think this is a mistake.</p>'}<button class="btn ghost" style="color:#eef3ff" data-act="signout">Sign out</button></div></div></div>`;return}
  let tabs=[];
@@ -469,7 +479,7 @@ function loginHTML(v){const adm=v==='adminLogin';const m=adm?'admin':ui.loginMod
  const fields=adm?`<label class="f"><span class="req">Username</span><input name="user" required autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="VP-Admin"></label><label class="f"><span class="req">Password</span><input name="pass" type="password" required autocomplete="current-password"></label>`
  :fg?(ui.resetSent?'':`<label class="f"><span class="req">Email</span><input name="email" type="email" required autocomplete="email"></label>`)
  :np?`<label class="f"><span class="req">New password</span><input name="pass" type="password" required minlength="6" autocomplete="new-password"><small>At least 6 characters.</small></label><label class="f"><span class="req">Confirm new password</span><input name="pass2" type="password" required minlength="6" autocomplete="new-password"></label>`
- :c2?`<p class="small mute" style="margin:0">Step 2 of 2 · About you</p>${profFields(su.prof||{},true)}`
+ :c2?`<p class="small mute" style="margin:0">Step 2 of 2 · About you</p><div class="pgrp"><h3>Profile photo</h3><div class="row">${avatarHTML(su.photo&&su.photo.photo,su.name,'pfav sm')}<label class="btn ghost" style="color:#eef3ff" tabindex="0">${su.photo?'Change photo':'Upload a photo'}<input type="file" id="suPhoto" accept="image/jpeg,image/png,image/webp" hidden></label><small>Optional. You can add it later.</small></div></div>${profFields(su.prof||{},true)}`
  :`${cr?`<p class="small mute" style="margin:0">Step 1 of 2 · Your account</p><label class="f"><span class="req">Full name</span><input name="name" required autocomplete="name" value="${esc(su.name)}"></label>`:''}<label class="f"><span class="req">Email</span><input name="email" type="email" required autocomplete="email" value="${cr?esc(su.email):''}"></label>
  <label class="f"><span class="req">${cr?'Create a password':'Password'}</span><input name="pass" type="password" required minlength="6" autocomplete="${cr?'new-password':'current-password'}">${cr?'<small>At least 6 characters.</small>':''}</label>
  ${cr?`<label class="f"><span class="req">Confirm password</span><input name="pass2" type="password" required minlength="6" autocomplete="new-password"></label>`:''}`;
@@ -511,12 +521,12 @@ async function onAuth(u){if(!u){if(sess.mode){sess={};saveSess()}return}
  if(adm===undefined){if(sess.mode==='admin'&&sess.uid===u.uid)return;ui.loginErr=`Your email and password are correct, but your account could not be checked (${adminRecord.err||'unknown error'}). If you are an admin, re-publish the Firestore rules from firestore.rules, then try again.`;sess={};saveSess();try{await fbAuth.signOut()}catch(e){}return}
  sess={mode:'agent',aid:u.uid};saveSess()}
 async function createAccount(form,fail){const su=ui.su||{};if(!su.email||!su.pass){ui.loginMode='create';render();return}const btn=form.querySelector('button[type=submit]');if(btn)btn.disabled=true;
- const doc=u=>({role:'agent',name:su.name,email:u,createdAt:Date.now(),access:{training:true,timesheet:false},...su.prof,profileAt:Date.now()});
- try{if(fbAuth){const cr=await fbAuth.createUserWithEmailAndPassword(su.email,su.pass);const u=cr.user;await db.collection('people').doc(u.uid).set(doc(u.email));
+ const doc=u=>({role:'agent',name:su.name,email:u,createdAt:Date.now(),access:{training:true,timesheet:false},...su.prof,profileAt:Date.now(),...(su.photo?{thumb:su.photo.thumb,photoAt:Date.now()}:{})});
+ try{if(fbAuth){const cr=await fbAuth.createUserWithEmailAndPassword(su.email,su.pass);const u=cr.user;await db.collection('people').doc(u.uid).set(doc(u.email));if(su.photo)try{await db.collection('photos').doc(u.uid).set({photo:su.photo.photo,at:Date.now()})}catch(e){console.error(e)}
    try{await db.collection('notes').add({kind:'signup',pid:u.uid,text:`${su.name} created an agent account`,at:Date.now(),read:false})}catch(e){}
    ui.su=null;ui.loginMode='signin';ui.tab='training';return}
   const id='a_'+slug(su.email);const ex=await col('people').doc(id).get();if(ex.exists){ui.loginMode='create';render();return fail('An account with this email already exists. Sign in instead.')}
-  const h=await pwHash(su.email,su.pass);if(!await W(()=>col('people').doc(id).set({...doc(su.email),pw:h,mustChange:false})))return;
+  const h=await pwHash(su.email,su.pass);if(!await W(()=>col('people').doc(id).set({...doc(su.email),pw:h,mustChange:false})))return;if(su.photo)await W(()=>col('photos').doc(id).set({photo:su.photo.photo,at:Date.now()}));
   await W(()=>col('notes').add({kind:'signup',pid:id,text:`${su.name} created an agent account`,at:Date.now(),read:false}));
   ui.su=null;ui.loginMode='signin';sess={mode:'agent',aid:id};saveSess();ui.tab='training';ui.day=0;render()}
  catch(e){console.error(e);if(e&&e.code==='auth/email-already-in-use'){ui.loginMode='create';render()}fail(e&&e.code&&String(e.code).startsWith('auth/')?authMsg(e):'Could not create the account. Check your connection and try again.')}
@@ -572,6 +582,7 @@ function profFields(v,dark){v=v||{};const av=v.avail||{days:['Mon','Tue','Wed','
  const chips=(name,opts,sel)=>`<div class="chips">${opts.map(o=>`<label class="chip"><input type="checkbox" name="${name}" value="${esc(o)}"${(sel||[]).includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>`;
  return`<div class="pgrp"><h3>Contact</h3>
  <label class="f"><span class="req">Phone number</span><input name="phone" type="tel" required autocomplete="tel" value="${esc(v.phone)}" placeholder="+63 912 345 6789"><small>Include your country code.</small></label>
+ <label class="f">Upwork profile link<input name="upwork" type="url" inputmode="url" value="${esc(v.upwork)}" placeholder="https://www.upwork.com/freelancers/~0123456789abcdef"><small>Optional. Paste the full link to your Upwork profile.</small></label>
  <div class="two"><label class="f"><span class="req">City and country</span><input name="location" required autocomplete="address-level2" value="${esc(v.location)}" placeholder="Cebu City, Philippines"></label>
  <label class="f"><span class="req">Your time zone</span><select name="tz">${TZS.map(([z,l])=>`<option value="${z}"${z===tz?' selected':''}>${esc(l)}</option>`).join('')}</select></label></div></div>
  <div class="pgrp"><h3>Available times to work</h3><div class="f"><span class="req">Days</span>${chips('days',DAYS,av.days)}</div>
@@ -590,19 +601,21 @@ function profFields(v,dark){v=v||{};const av=v.avail||{days:['Mon','Tue','Wed','
  <label class="f">Other tools<input name="toolsOther" value="${esc(v.toolsOther)}" placeholder="Separate with commas"></label></div>
  <div class="pgrp"><label class="f">About you<textarea name="about" maxlength="600" placeholder="Optional: a few sentences in your own words">${esc(v.about)}</textarea><small>Optional. Shown on your portfolio.</small></label></div>`}
 function readProf(form){const fd=new FormData(form);const g=k=>String(fd.get(k)||'').trim();
- const d={phone:g('phone'),location:g('location'),tz:g('tz')||myTZ,avail:{days:fd.getAll('days').filter(x=>DAYS.includes(x)),from:g('from'),to:g('to')},
+ const d={upwork:g('upwork').slice(0,300),phone:g('phone'),location:g('location'),tz:g('tz')||myTZ,avail:{days:fd.getAll('days').filter(x=>DAYS.includes(x)),from:g('from'),to:g('to')},
   bpo:(()=>{const none=!!fd.get('expNone'),bp=!none&&!!fd.get('expBpo'),fl=!none&&!!fd.get('expFl');const n=k=>Math.max(0,Math.min(40,+g(k)||0));
    return{has:bp,years:bp?n('bpoYears'):0,roles:bp?g('bpoRoles').slice(0,200):'',freelance:fl,flYears:fl?n('flYears'):0,flRoles:fl?g('flRoles').slice(0,200):'',other:g('expOther').slice(0,200),answered:none||bp||fl}})(),
   skills:[...new Set(fd.getAll('skills'))].filter(x=>SKILLS.includes(x)||STRENGTHS.includes(x)),tools:fd.getAll('tools').filter(x=>TOOLS.includes(x)),toolsOther:g('toolsOther').slice(0,300),about:g('about').slice(0,600)};
- let err='';if((d.phone.match(/\d/g)||[]).length<7||!/^[+\d\s().-]+$/.test(d.phone))err='Enter a valid phone number, with your country code.';
+ let err='';if(d.upwork&&!UPW.test(d.upwork))err='Paste your full Upwork profile link, starting with https://www.upwork.com/';else if((d.phone.match(/\d/g)||[]).length<7||!/^[+\d\s().-]+$/.test(d.phone))err='Enter a valid phone number, with your country code.';
  else if(!d.location)err='Enter your city and country.';else if(!d.avail.days.length)err='Choose the days you can work.';else if(!d.avail.from||!d.avail.to)err='Enter the times you can work, from and to.';
  else if(!d.bpo.answered)err='Tell us about your work experience, or tick "I have no BPO or freelancing experience yet".';else if(!d.skills.length)err='Choose at least one skill or strength.';
  delete d.bpo.answered;
  return{d,err}}
+const UPW=/^https:\/\/(www\.)?upwork\.com\/[^\s"'<>]+$/i;
+const upwBtn=u=>u&&UPW.test(u)?`<a class="btn sm upw" href="${esc(u)}" target="_blank" rel="noopener">View Upwork profile ↗</a>`:'';
 const STR_N={'Clear English communication':'clear English communication','Friendly phone manner':'a friendly phone manner','Customer-facing work':'customer-facing experience','Fast typing':'fast, accurate typing','Computer and internet skills':'solid computer skills'};
 const STR_V={'Quick learner':'learns quickly','Organized and reliable':'stays organized and reliable','Works well under pressure':'keeps calm under pressure'};
 const lcSk=x=>x.toLowerCase().replace('crm','CRM').replace('sms','SMS');
-function portfolio(p,id){const first=String(p.name||'').split(/\s+/)[0]||'This agent';const x=expOf(p);const sk=p.skills||[];const callSk=sk.filter(s=>SKILLS.includes(s));const strN=sk.filter(s=>STR_N[s]).map(s=>STR_N[s]);const strV=sk.filter(s=>STR_V[s]).map(s=>STR_V[s]);
+function portfolio(p,id,pub){const first=String(p.name||'').split(/\s+/)[0]||'This agent';const x=expOf(p);const sk=p.skills||[];const callSk=sk.filter(s=>SKILLS.includes(s));const strN=sk.filter(s=>STR_N[s]).map(s=>STR_N[s]);const strV=sk.filter(s=>STR_V[s]).map(s=>STR_V[s]);
  const tl=[...(p.tools||[]),...list(p.toolsOther)];const av=p.avail||{};const trim=t=>String(t).trim().replace(/\.$/,'');
  const passed=passedCount(id);const bests=COURSE.map(c=>dayP(id,c.n).best).filter(v=>v!=null);const avg=passed===5&&bests.length?Math.round(bests.reduce((a,v)=>a+v,0)/bests.length*100):null;
  const etF=toET(av.from,p.tz),etT=toET(av.to,p.tz);
@@ -617,14 +630,15 @@ function portfolio(p,id){const first=String(p.name||'').split(/\s+/)[0]||'This a
  if(strV.length)S.push(`${strN.length||callSk.length?'And':first} ${joinA(strV)}.`.replace(/^And /,`${first} `));
  if(tl.length)S.push(`Works with ${joinA(tl)}.`);
  if((av.days||[]).length)S.push(`Available ${daysTxt(av.days)}, ${fmtT(av.from)} to ${fmtT(av.to)} ${tzName(p.tz)} time${etF?` (${etF} to ${etT} US Eastern)`:''}.`);
- if(passed===5)S.push(`Completed Virtual Prime's 5-day cold-call pronunciation course${avg!=null?` with an average test score of ${avg}%`:''}.`);
+ if(pub)S.push(passed===5?`Completed Virtual Prime's cold-call pronunciation training.`:`Currently completing Virtual Prime's cold-call pronunciation training.`);
+ else if(passed===5)S.push(`Completed Virtual Prime's 5-day cold-call pronunciation course${avg!=null?` with an average test score of ${avg}%`:''}.`);
  else if(passed)S.push(`Has passed ${passed} of 5 days of Virtual Prime's cold-call pronunciation course.`);
- else if(x.none)S.push(`Now starting Virtual Prime's 5-day cold-call pronunciation course.`);
+ else if(x.none&&!pub)S.push(`Now starting Virtual Prime's 5-day cold-call pronunciation course.`);
  return{head,summary:S.join(' '),tl,etF,etT,passed,avg,x,callSk,strSk:sk.filter(s=>STRENGTHS.includes(s))}}
-function profileHTML(p,id,admin){if(!p)return'';const P=portfolio(p,id);const av=p.avail||{};const b=p.bpo||{};
- return`<article class="pf"><header class="pfhead"><div class="pfav">${esc(initials(p.name))}</div><div class="pfid"><h1>${esc(p.name)}</h1><p class="pfline">${esc(P.head)}</p>
+function profileHTML(p,id,admin,photo){if(!p)return'';const P=portfolio(p,id);const av=p.avail||{};const b=p.bpo||{};
+ return`<article class="pf"><header class="pfhead">${avatarHTML(photo||p.thumb,p.name,'pfav')}<div class="pfid"><h1>${esc(p.name)}</h1><p class="pfline">${esc(P.head)}</p>
   <p class="pfcon"><span>${esc(p.location)}</span><span>${esc(p.phone)}</span><span>${esc(p.email)}</span></p></div>
-  <div class="pfbadge">${P.passed===5?`<span class="badge ok">Course complete${P.avg!=null?` · ${P.avg}%`:''}</span>`:`<span class="badge acc">Training: ${P.passed}/5 days</span>`}</div></header>
+  <div class="pfbadge">${P.passed===5?`<span class="badge ok">Course complete${P.avg!=null?` · ${P.avg}%`:''}</span>`:`<span class="badge acc">Training: ${P.passed}/5 days</span>`}${upwBtn(p.upwork)}</div></header>
  <div class="pfbody"><div class="pfcol"><section><h3>Summary</h3><p id="pfSum">${esc(P.summary)}</p>${admin?'':`<button class="btn sm ghost" data-act="copySum">Copy summary</button>`}</section>
   ${p.about?`<section><h3>In ${esc(String(p.name).split(/\s+/)[0])}'s words</h3><p class="pfq">${esc(p.about)}</p></section>`:''}
   <section><h3>Experience</h3>${P.x.none?`<p><b>Fresh talent</b> · training with Virtual Prime</p>`:''}${P.x.bpo?`<p><b>BPO or call center:</b> ${esc(yrs(P.x.years))}${P.x.roles?` · ${esc(P.x.roles)}`:''}</p>`:''}${P.x.fl?`<p><b>Freelancing:</b> ${esc(yrs(P.x.flYears))}${P.x.flRoles?` · ${esc(P.x.flRoles)}`:''}</p>`:''}${P.x.other?`<p><b>Other work:</b> ${esc(P.x.other)}</p>`:''}</section>
@@ -633,15 +647,86 @@ function profileHTML(p,id,admin){if(!p)return'';const P=portfolio(p,id);const av
   ${P.tl.length?`<section><h3>Tools</h3><div class="tags">${P.tl.map(x=>`<span class="tag t2">${esc(x)}</span>`).join('')}</div></section>`:''}</div>
  <div class="pfcol"><section><h3>Availability</h3><div class="wk">${DAYS.map(d=>`<span class="${(av.days||[]).includes(d)?'on':''}">${d}</span>`).join('')}</div>
   <p><b>${fmtT(av.from)} – ${fmtT(av.to)}</b> <span class="mute">${esc(tzName(p.tz))} time</span>${P.etF?`<br><span class="small mute">${P.etF} – ${P.etT} US Eastern</span>`:''}</p></section>
+  ${recSection(id)}
   <section><h3>Training</h3><div class="tdays">${COURSE.map(c=>{const d=dayP(id,c.n);return`<div class="${d.passed?'ok':''}"><span>Day ${c.n}</span><b>${d.best!=null?pct(d.best)+'%':'—'}</b><small>${esc(c.t)}</small></div>`}).join('')}</div></section></div></div></article>`}
 function profTabHTML(){const p=me();const edit=ui.profEdit||!hasProfile(p);
  if(edit)return`<section class="card" style="max-width:860px;margin:0 auto;width:100%"><div><h2>${hasProfile(p)?'Edit your profile':'Complete your profile'}</h2><p class="mute">${hasProfile(p)?'Changes update your portfolio straight away.':'Answer these questions and we will generate your portfolio.'}</p></div>
+  <div class="row">${avatarHTML(myPhoto(),p.name,'pfav sm')}${photoBtn(myPhoto())}<span class="small mute">Optional. A clear, friendly photo of your face.</span></div>
   <form id="profForm" class="pform"><label class="f"><span class="req">Full name</span><input name="name" required value="${esc(p.name)}" autocomplete="name"></label>${profFields(p,false)}
   <p class="err" id="profErr" style="color:var(--bad)"></p><div class="row">${hasProfile(p)?'<button type="button" class="btn ghost" data-act="profCancel">Cancel</button>':''}<button class="btn acc" type="submit">Save profile</button></div></form></section>`;
- return`<div class="row sp"><div><h2>My portfolio</h2><p class="mute small">Generated from your profile and training results.</p></div><button class="btn ghost" data-act="profEdit">Edit profile</button></div>${profileHTML(p,sess.aid,false)}`}
+ return`<div class="row sp"><div><h2>My portfolio</h2><p class="mute small">Generated from your profile and training results.</p></div><div class="row">${photoBtn(myPhoto())}<button class="btn ghost" data-act="profEdit">Edit profile</button></div></div>${profileHTML(p,sess.aid,false,myPhoto())}${myRecsHTML()}`}
+const photoBtn=has=>`<label class="btn ghost" tabindex="0">${has?'Change photo':'Add profile photo'}<input type="file" id="photoIn" accept="image/jpeg,image/png,image/webp" hidden></label>${has?'<button class="btn link danger" data-act="rmPhoto">Remove photo</button>':''}`;
 async function saveProfile(form){const err=$('#profErr');const name=String(new FormData(form).get('name')||'').trim().slice(0,100);const{d,err:pe}=readProf(form);
  if(!name){err.textContent='Enter your full name.';return}if(pe){err.textContent=pe;return}
  if(await W(()=>col('people').doc(sess.aid).update({name,...d,profileAt:Date.now()}),'Profile saved')){ui.profEdit=false;render()}}
+/* ---------- photos and sharing ---------- */
+const PHOTO_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const safePhoto=s=>typeof s==='string'&&PHOTO_RE.test(s)?s:'';
+async function processPhoto(f){if(!f||!/^image\//.test(f.type))throw new Error('Choose an image file (JPG, PNG or WebP).');if(f.size>15e6)throw new Error('That image is over 15 MB. Choose a smaller one.');
+ const url=URL.createObjectURL(f);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Could not read that image. Try a JPG or PNG.'));i.src=url});
+  const side=Math.min(img.naturalWidth,img.naturalHeight);if(side<120)throw new Error('That photo is too small. Use one at least 300 pixels wide.');
+  const draw=n=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,n,n);g.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2*0.6,side,side,0,0,n,n);return c};
+  const big=draw(400);let q=.86,photo=big.toDataURL('image/jpeg',q);while(photo.length>160000&&q>.4){q-=.1;photo=big.toDataURL('image/jpeg',q)}
+  return{photo,thumb:draw(96).toDataURL('image/jpeg',.8)}}finally{URL.revokeObjectURL(url)}}
+const avatarHTML=(src,name,cls)=>safePhoto(src)?`<img class="${cls}" src="${safePhoto(src)}" alt="${esc(name)}">`:`<div class="${cls}">${esc(initials(name))}</div>`;
+async function savePhoto(uid,ph){await col('photos').doc(uid).set({photo:ph.photo,at:Date.now()});await col('people').doc(uid).update({thumb:ph.thumb,photoAt:Date.now()})}
+async function loadPhoto(id){if(ui.ph[id]!==undefined)return ui.ph[id];try{const d=await col('photos').doc(id).get();ui.ph[id]=d.exists?safePhoto(d.data().photo):''}catch(e){ui.ph[id]=''}return ui.ph[id]}
+const myPhoto=()=>safePhoto((S.myphoto[sess.aid]||{}).photo)||safePhoto(me().thumb);
+/* training strengths for the shared page */
+const TRAIN_SK=['Clear pronunciation','Accurate word stress','Natural, fluent phrasing','Confident tone and accurate numbers','Full-call delivery and objection handling'];
+const toStars=x=>Math.max(0,Math.min(5,Math.round(x*10)/2));
+function trainStrengths(id){const out=[];COURSE.forEach((c,i)=>{const d=dayP(id,c.n);if(d.best!=null)out.push({label:TRAIN_SK[i],stars:toStars(d.best)})});
+ const fr=featured(id);const ms=COURSE.map(c=>{if(c.n===RECDAY&&fr&&fr.score!=null)return fr.score;const d=dayP(id,c.n);const xs=[...(d.mocks||[]),d.mock].filter(m=>m&&m.score!=null).map(m=>m.score);return xs.length?Math.max(...xs):null}).filter(v=>v!=null);if(ms.length)out.push({label:'Mock call performance',stars:toStars(ms.reduce((a,v)=>a+v,0)/ms.length/100)});return out}
+const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} out of 5 stars" style="--p:${n/5*100}%">★★★★★</span>`;
+function buildShare(id){const p=S.people[id];const P=portfolio(p,id,true);const av=p.avail||{};
+ return{name:p.name,head:P.head,location:p.location||'',summary:P.summary,about:p.about||'',exp:P.x,callSk:P.callSk,strSk:P.strSk,tools:P.tl,avail:{days:av.days||[],from:av.from||'',to:av.to||''},tzName:tzName(p.tz),et:{from:P.etF,to:P.etT},
+  upwork:p.upwork&&UPW.test(p.upwork)?p.upwork:'',train:trainStrengths(id),complete:P.passed===5,photo:safePhoto(ui.ph[id])||'',at:Date.now()}}
+const shareLink=t=>`${location.origin}${location.pathname}#share-${t}`;
+function sharePanel(id){const p=S.people[id];if(!p||!hasProfile(p))return'';
+ if(!fbAuth)return`<div class="sharebox"><b>Share profile via link</b><p class="small mute">Share links work on portal.virtualprime.link, where profiles can be opened without signing in.</p></div>`;
+ const sh=p.share;const busy=ui.shareBusy===id;
+ return`<div class="sharebox"><div class="row sp"><b>Share profile via link</b>${sh?`<span class="small mute">Updated ${esc(ago(sh.at))}</span>`:''}</div>
+ <p class="small mute">Creates a public page for clients: no email or phone number, and training results shown as star ratings.</p>
+ ${sh?`<div class="row"><input id="shareLink" readonly value="${esc(shareLink(sh.token))}" style="flex:1 1 260px;width:auto"><button class="btn acc" data-act="copyShare">Copy link</button><a class="btn ghost" href="${esc(shareLink(sh.token))}" target="_blank" rel="noopener">Preview</a></div>
+  <div class="row"><button class="btn sm ghost" data-act="shareProfile" data-id="${esc(id)}"${busy?' disabled':''}>${busy?'Updating…':'Update with latest profile'}</button>${ui.confirm==='unshare:'+id?`<span class="small">Turn off this link?</span><button class="btn sm link danger" data-act="unshare" data-id="${esc(id)}">Turn off</button><button class="btn sm link" data-act="unconfirm">Cancel</button>`:`<button class="btn sm link danger" data-act="confirm" data-k="unshare:${esc(id)}">Stop sharing</button>`}</div>`
+ :`<div class="row"><button class="btn acc" data-act="shareProfile" data-id="${esc(id)}"${busy?' disabled':''}>${busy?'Creating link…':'Share profile via link'}</button></div>`}</div>`}
+async function shareProfile(id){const p=S.people[id];if(!p)return;ui.shareBusy=id;renderModal();
+ try{await loadPhoto(id);const token=(p.share&&p.share.token)||[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,20);
+  const old=p.share?await col('shares').doc(token).get().then(d=>d.exists?d.data():null).catch(()=>null):null;const oldN=old&&old.rec?old.rec.parts:0;
+  const fr=featured(id);let rec=null;
+  if(fr&&fr.hasAudio){const q=await col('recparts').where('rid','==',fr.id).get();const ps=q.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i);
+   for(let i=0;i<ps.length;i++)await col('sharerec').doc(token+'_'+i).set({i,d:ps[i].d});rec={parts:ps.length,mime:fr.mime||'audio/webm',dur:fr.dur||0,score:fr.score??null,mode:fr.mode||'',at:fr.at}}
+  for(let i=rec?rec.parts:0;i<oldN;i++)try{await col('sharerec').doc(token+'_'+i).delete()}catch(e){}
+  await col('shares').doc(token).set({...buildShare(id),pid:id,rec});await col('people').doc(id).update({share:{token,at:Date.now()}});toast(p.share?'Shared profile updated':'Share link created')}
+ catch(e){console.error(e);toast('Could not create the link. Check that the latest Firestore rules are published.')}ui.shareBusy='';renderModal()}
+async function dropShare(token){const d=await col('shares').doc(token).get().catch(()=>null);const n=d&&d.exists&&d.data().rec?d.data().rec.parts:0;
+ for(let i=0;i<n;i++)try{await col('sharerec').doc(token+'_'+i).delete()}catch(e){}await col('shares').doc(token).delete()}
+async function pubPlay(){const d=ui.shareDoc;if(!d||!d.rec||ui.pubAud)return;ui.pubBusy=true;render();
+ try{const parts=[];for(let i=0;i<d.rec.parts;i++){const x=await col('sharerec').doc(ui.shareTok+'_'+i).get();if(!x.exists)throw new Error('missing');parts.push(x.data().d)}
+  const bin=atob(parts.join(''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);ui.pubAud=URL.createObjectURL(new Blob([u],{type:d.rec.mime||'audio/webm'}))}
+ catch(e){console.error(e);toast('Could not load the recording.')}ui.pubBusy=false;render()}
+/* public profile page */
+function shareHTML(){const t=location.hash.slice(7);if(ui.shareTok!==t){ui.shareTok=t;ui.shareDoc=undefined;ui.pubAud=''}
+ if(ui.shareDoc===undefined&&loaded&&!ui.shareLoading){ui.shareLoading=true;(async()=>{try{const s=await col('shares').doc(t).get();ui.shareDoc=s.exists?s.data():null}catch(e){console.error(e);ui.shareDoc=null}ui.shareLoading=false;if(ui.shareTok===t)render()})()}
+ const d=ui.shareDoc;const top=`<header class="top"><div class="brand"><img src="${EMB}" alt=""><div><b>Virtual Prime</b><span>AGENT PROFILE</span></div></div></header>`;
+ if(d===undefined)return top+`<main><p class="mute">Loading profile…</p></main>`;
+ if(!d)return top+`<main><div class="empty">This profile link is no longer active. Ask Virtual Prime for an updated link.</div></main>`;
+ try{document.title=`${d.name} · Virtual Prime`}catch(e){}
+ const x=d.exp||{};const av=d.avail||{};
+ return top+`<main><article class="pf"><header class="pfhead">${avatarHTML(d.photo,d.name,'pfav')}<div class="pfid"><h1>${esc(d.name)}</h1><p class="pfline">${esc(d.head)}</p><p class="pfcon"><span>${esc(d.location)}</span></p></div>
+  <div class="pfbadge">${d.complete?'<span class="badge ok">Virtual Prime trained</span>':'<span class="badge acc">In Virtual Prime training</span>'}${upwBtn(d.upwork)}</div></header>
+ <div class="pfbody"><div class="pfcol"><section><h3>Summary</h3><p>${esc(d.summary)}</p></section>
+  ${d.about?`<section><h3>In ${esc(String(d.name).split(/\s+/)[0])}'s words</h3><p class="pfq">${esc(d.about)}</p></section>`:''}
+  <section><h3>Experience</h3>${x.none?`<p><b>Fresh talent</b> · trained by Virtual Prime</p>`:''}${x.bpo?`<p><b>BPO or call center:</b> ${esc(yrs(x.years))}${x.roles?` · ${esc(x.roles)}`:''}</p>`:''}${x.fl?`<p><b>Freelancing:</b> ${esc(yrs(x.flYears))}${x.flRoles?` · ${esc(x.flRoles)}`:''}</p>`:''}${x.other?`<p><b>Other work:</b> ${esc(x.other)}</p>`:''}</section>
+  ${(d.callSk||[]).length?`<section><h3>Call skills</h3><div class="tags">${d.callSk.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div></section>`:''}
+  ${(d.strSk||[]).length?`<section><h3>Strengths</h3><div class="tags">${d.strSk.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div></section>`:''}
+  ${(d.tools||[]).length?`<section><h3>Tools</h3><div class="tags">${d.tools.map(s=>`<span class="tag t2">${esc(s)}</span>`).join('')}</div></section>`:''}</div>
+ <div class="pfcol"><section><h3>Availability</h3><div class="wk">${DAYS.map(k=>`<span class="${(av.days||[]).includes(k)?'on':''}">${k}</span>`).join('')}</div>
+  <p><b>${fmtT(av.from)} – ${fmtT(av.to)}</b> <span class="mute">${esc(d.tzName)} time</span>${d.et&&d.et.from?`<br><span class="small mute">${esc(d.et.from)} – ${esc(d.et.to)} US Eastern</span>`:''}</p></section>
+  ${d.rec?`<section><h3>Mock call recording</h3><div class="recbox">${d.rec.score!=null?starsHTML(toStars(d.rec.score/100)):''}<p class="small mute">A practice cold call from Virtual Prime's Day 5 assessment · ${fmtDur(d.rec.dur)}</p>
+   ${ui.pubAud?`<audio controls autoplay src="${ui.pubAud}" style="width:100%"></audio>`:`<button class="btn sm acc" data-act="pubPlay"${ui.pubBusy?' disabled':''}>${ui.pubBusy?'Loading…':'▶ Play call'}</button>`}</div></section>`:''}
+  ${(d.train||[]).length?`<section><h3>Training strengths</h3><div class="tstr">${d.train.map(s=>`<div><span>${esc(s.label)}</span>${starsHTML(+s.stars||0)}</div>`).join('')}</div><p class="small mute">From Virtual Prime's cold-call pronunciation training and assessments.</p></section>`:''}</div></div></article>
+ <p class="small mute" style="text-align:center">Profile shared by Virtual Prime · ${esc(fmtDY(ds(new Date(d.at||Date.now()))))}</p></main>`}
 /* ---------- agent: training ---------- */
 const waitHTML=()=>`<section class="card soft" style="max-width:640px;margin:0 auto;text-align:center"><h2>Your account is ready</h2><p class="mute">An admin needs to give you access to <b>Training</b> or <b>Timesheet</b>. This page updates on its own once they do.</p></section>`;
 function courseHTML(){const id=sess.aid;const done=passedCount(id);
@@ -694,7 +779,8 @@ function mockHTML(c,p){const m=ui.mock&&ui.mock.day===c.n?ui.mock:null;const M=c
    <form id="mockType" class="row" style="flex:1 1 240px"><input id="mockIn" placeholder="Or type your line…" autocomplete="off" style="flex:1;width:auto"${busy?' disabled':''}><button class="btn ghost" type="submit"${busy?' disabled':''}>Send</button></form></div>
    <div class="row"><button class="btn ghost danger" data-act="mockEnd"${busy?' disabled':''}>${ai?'End call and get feedback':'End call'}</button></div>`:''}
   ${m.audioErr&&on?'<p class="small mute">Microphone recording was not allowed, so only the transcript will be saved.</p>':''}
-  ${m.fb?fbHTML(m.fb):''}${m.status==='done'&&!m.fb?`<p>Call complete. Compare your lines with the script beside you, and practise any line that did not come through clearly.</p>`:''}
+  ${m.fb?fbHTML(m.fb):''}${m.status==='done'&&!m.fb?(m.clarity!=null?`<div class="fb"><div class="row"><span class="big" style="font-size:40px">${m.clarity}</span><span class="mute">/ 100 clarity</span></div><p>How clearly speech recognition heard your lines, compared with the script. Practise any line that did not come through clearly.</p></div>`:`<p>Call complete. Compare your lines with the script beside you, and practise any line that did not come through clearly.</p>`):''}
+  ${recd&&m.status==='done'?`<p class="small">Not happy with this call? Call again. Your best Day 5 call is shown on your profile, and you can choose a different one on your Profile tab.</p>`:''}
   ${recd&&m.status==='done'?(m.upload==='saving'?'<p class="small"><span class="badge acc">Sending the recording to your admin…</span></p>':m.upload==='saved'?'<p class="small"><span class="badge ok">Recording sent to your admin</span></p>':m.upload==='failed'?'<div class="row"><span class="badge bad">The recording could not be sent</span><button class="btn sm ghost" data-act="recRetry">Try again</button></div>':''):''}
   ${m.status==='done'?`<div class="row"><button class="btn acc" data-act="mockStart">Call again</button><button class="btn ghost" data-act="dtab" data-k="test">Go to the test</button></div>`:''}</div>`}
  return`<div class="callwrap"><div class="cmain">${persona}${call}</div><aside class="sside card soft"><div class="row sp"><h3>Call script</h3><span class="small mute">Your reference</span></div><div class="script">${scriptHTML(c)}</div></aside></div>`}
@@ -750,16 +836,36 @@ ${tr}`;
   f=f&&typeof f==='object'?{score:Math.max(0,Math.min(100,Math.round(+f.score||0))),summary:String(f.summary||''),strengths:(Array.isArray(f.strengths)?f.strengths:[]).slice(0,3).map(String),misheard:(Array.isArray(f.misheard)?f.misheard:[]).slice(0,5).map(x=>({heard:String(x&&x.heard||''),likely:String(x&&x.likely||''),tip:String(x&&x.tip||'')})),next:(Array.isArray(f.next)?f.next:[]).slice(0,3).map(String)}
    :{score:0,summary:'Feedback could not be generated this time. Your call was still saved.',strengths:[],misheard:[],next:[],failed:true};
   m.fb=f}
+ if(!m.ai)m.clarity=clarityScore(m,c);
  m.status='done';renderMain();
  if(c.n===RECDAY)saveRecording(m);
- await saveProg(P=>{const d=P.days[c.n]=P.days[c.n]||{};d.mock={at:Date.now(),score:f&&!f.failed?f.score:null,summary:f?f.summary:'Guided practice call completed.',spoke:m.spoke,misheard:f?f.misheard:[],guided:!m.ai};d.mocks=[d.mock,...(d.mocks||[])].slice(0,5)})}
+ await saveProg(P=>{const d=P.days[c.n]=P.days[c.n]||{};d.mock={at:Date.now(),score:f&&!f.failed?f.score:(m.ai?null:(m.clarity??null)),summary:f?f.summary:(m.clarity!=null?`Guided call: clarity score ${m.clarity}/100.`:'Guided practice call completed.'),spoke:m.spoke,misheard:f?f.misheard:[],guided:!m.ai};d.mocks=[d.mock,...(d.mocks||[])].slice(0,5)})}
+function clarityScore(m,c){const nm=String(me().name||'').split(/\s+/)[0]||'';const fn=c.mock.name.split(' ')[0];const lines=[];
+ (c.script||[]).forEach(st=>st.lines.forEach(([who,t])=>{if(who!==fn)lines.push(t.replace(/\{me\}/g,nm))}));
+ const spoken=m.msgs.filter(x=>x.who==='a'&&!x.typed&&x.text&&!/^\(said/.test(x.text));if(!spoken.length||!lines.length)return null;
+ const sc=spoken.map(x=>{const said=toks(x.text).length;return Math.max(...lines.map(l=>{const a=align(l,x.text);const n=toks(l).length;return n?a.ratio*n/Math.max(n,said):0}))});
+ return Math.round(sc.reduce((a,v)=>a+v,0)/sc.length*100)}
+const recsFor=id=>Object.entries(sess.mode==='admin'?S.recs:S.myrecs).map(([rid,r])=>({id:rid,...r})).filter(r=>r.pid===id).sort((a,b)=>b.at-a.at);
+function featured(id){const p=S.people[id]||{};const xs=recsFor(id);if(!xs.length)return null;return xs.find(r=>r.id===p.featuredRec)||xs.slice().sort((a,b)=>((b.score??-1)-(a.score??-1))||(b.at-a.at))[0]}
+const scoreLbl=r=>r.score==null?'':`${r.mode==='ai'?'AI score':'Clarity score'} ${r.score}/100`;
+function recPlayer(r){if(!r.hasAudio)return'<p class="small mute">Transcript only: audio is recorded on portal.virtualprime.link.</p>';
+ return ui.aud[r.id]&&ui.playing===r.id?`<audio controls autoplay src="${ui.aud[r.id]}" style="width:100%"></audio>`:`<button class="btn sm acc" data-act="recPlay" data-id="${esc(r.id)}"${ui.audBusy===r.id?' disabled':''}>${ui.audBusy===r.id?'Loading…':'▶ Play call'}</button>`}
+function recSection(id){const fr=featured(id);if(!fr)return'';return`<section><h3>Day 5 mock call</h3><div class="recbox">${fr.score!=null?starsHTML(toStars(fr.score/100)):''}
+ <p class="small mute">${esc(fmtDY(ds(new Date(fr.at))))} · ${fmtDur(fr.dur)}${fr.score!=null?' · '+esc(scoreLbl(fr)):''}</p>${recPlayer(fr)}</div></section>`}
+function myRecsHTML(){const xs=recsFor(sess.aid);const fr=featured(sess.aid);const can=unlocked(sess.aid,5)&&(me().access||{}).training;
+ return`<section class="card"><div class="row sp"><div><h2>My Day 5 call recordings</h2><p class="mute small">Your ${me().featuredRec?'chosen':'best-scoring'} call is shown on your portfolio. Retake the Day 5 mock call as often as you like to improve it.</p></div>
+ ${can?'<button class="btn acc" data-act="goDay5">Retake Day 5 call</button>':'<span class="small mute">Unlocks when you reach Day 5.</span>'}</div>
+ ${xs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="n">Length</th><th>Score</th><th class="n">Actions</th></tr></thead><tbody>${xs.map(r=>`<tr><td class="nowrap">${esc(fmtDY(ds(new Date(r.at))))} <span class="small mute">${esc(new Date(r.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}))}</span></td><td class="n">${fmtDur(r.dur)}</td>
+  <td>${r.score!=null?`${starsHTML(toStars(r.score/100))} <span class="small mute">${esc(scoreLbl(r))}</span>`:'<span class="mute">No score</span>'}</td>
+  <td class="n"><div class="row" style="justify-content:flex-end;gap:4px">${r.hasAudio?`<button class="btn sm ghost" data-act="recPlay" data-id="${esc(r.id)}">${ui.playing===r.id?'Hide':'Listen'}</button>`:''}${fr&&fr.id===r.id?'<span class="badge ok">On your profile</span>':`<button class="btn sm link" data-act="feature" data-id="${esc(r.id)}">Show on profile</button>`}</div></td></tr>
+  ${ui.aud[r.id]&&ui.playing===r.id?`<tr><td colspan="4"><audio controls autoplay src="${ui.aud[r.id]}" style="width:100%"></audio></td></tr>`:''}`).join('')}</tbody></table></div>`:'<div class="empty">No Day 5 calls yet. Your recorded call will appear here and on your portfolio.</div>'}</section>`}
 const blobB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(b)});
 async function saveRecording(m){if(m.upload==='saving'||m.upload==='saved')return;m.upload='saving';renderMain();
  try{const b64=m.blob&&m.blob.size?await blobB64(m.blob):'';const CH=700000;const n=Math.ceil(b64.length/CH);
   const rid=m.rid||(m.rid=('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)));
   for(let i=0;i<n;i++)await col('recparts').doc(rid+'_'+i).set({rid,pid:sess.aid,i,d:b64.slice(i*CH,(i+1)*CH)});
   await col('recordings').doc(rid).set({pid:sess.aid,pname:me().name||'',email:me().email||'',day:m.day,at:Date.now(),dur:m.dur||0,mode:m.ai?'ai':'guided',
-   transcript:m.msgs.map(x=>({who:x.who,text:String(x.text).slice(0,2000),typed:!!x.typed})),hasAudio:n>0,mime:m.blob?(m.blob.type||'audio/webm'):'',size:m.blob?m.blob.size:0,parts:n,score:m.fb&&!m.fb.failed?m.fb.score:null});
+   transcript:m.msgs.map(x=>({who:x.who,text:String(x.text).slice(0,2000),typed:!!x.typed})),hasAudio:n>0,mime:m.blob?(m.blob.type||'audio/webm'):'',size:m.blob?m.blob.size:0,parts:n,score:m.ai?(m.fb&&!m.fb.failed?m.fb.score:null):(m.clarity??null)});
   m.upload='saved'}catch(e){console.error(e);m.upload='failed'}
  if(ui.mock===m)renderMain()}
 async function saveProg(fn,ok){const P=clone(prog(sess.aid));P.days=P.days||{};fn(P);P.pname=me().name||'';P.updatedAt=Date.now();return W(()=>col('progress').doc(sess.aid).set(P),ok)}
@@ -818,7 +924,7 @@ function adminAgentsHTML(){const all=agents();const q=ui.q.trim().toLowerCase();
  <div id="agList">${agentRows(xs,all.length)}</div></section>`}
 function agentRows(xs,n){if(!xs.length)return`<div class="empty">${n?'No agents match your search.':'No agents have created an account yet. Share the portal link with your agents.'}</div>`;
  return xs.map(p=>{const ac=p.access||{};const c=ui.confirm==='rm:'+p.id;const done=passedCount(p.id);
-  return`<div class="agent"><div class="agn"><div class="avatar">${esc(initials(p.name))}</div><div><button class="btn link" style="padding:0;min-height:0;font-weight:700;font-size:16px;text-align:left" data-act="openProfile" data-id="${esc(p.id)}">${esc(p.name)}</button>${p.test?' <span class="badge">Test account</span>':''}<p class="small mute" style="margin:0">${esc(p.email)}${p.phone?' · '+esc(p.phone):''}</p><p class="small mute" style="margin:0">${p.location?esc(p.location)+' · ':''}${p.bpo?esc(expShort(p))+' · ':''}joined ${esc(ago(p.createdAt))}</p>
+  return`<div class="agent"><div class="agn">${avatarHTML(p.thumb,p.name,'avatar')}<div><button class="btn link" style="padding:0;min-height:0;font-weight:700;font-size:16px;text-align:left" data-act="openProfile" data-id="${esc(p.id)}">${esc(p.name)}</button>${p.test?' <span class="badge">Test account</span>':''}<p class="small mute" style="margin:0">${esc(p.email)}${p.phone?' · '+esc(p.phone):''}</p><p class="small mute" style="margin:0">${p.location?esc(p.location)+' · ':''}${p.bpo?esc(expShort(p))+' · ':''}joined ${esc(ago(p.createdAt))}</p>
   ${p.resetRequestedAt?'<span class="badge warn">Asked for a password reset</span>':p.mustChange?'<span class="badge acc">Temporary password not yet changed</span>':''}</div></div>
   <div class="ag-sw">${['training','timesheet'].map(k=>`<button class="sw" role="switch" aria-checked="${!!ac[k]}" data-act="access" data-id="${esc(p.id)}" data-k="${k}"><span class="trk"></span>${k==='training'?'Training':'Timesheet'}</button>`).join('')}</div>
   <div class="small"><span class="mute">Course</span> <b>${done}/5</b><div class="bar" style="margin-top:4px"><i style="width:${done*20}%"></i></div></div>
@@ -860,7 +966,7 @@ function adminRecHTML(){const xs=recList().filter(r=>!ui.recFor||r.pid===ui.recF
 function recText(r){const M=COURSE[(r.day||5)-1].mock;const L=[`Virtual Prime Portal: Day ${r.day} mock call`,`Agent: ${r.pname}${r.email?' ('+r.email+')':''}`,`Date: ${new Date(r.at).toLocaleString('en-US')}`,`Length: ${fmtDur(r.dur)}`,`Call type: ${r.mode==='ai'?'AI prospect':'Guided script'}${r.score!=null?` · AI score ${r.score}/100`:''}`,'',`Agent lines are what speech recognition heard.`,''];
  (r.transcript||[]).forEach(x=>L.push(`${x.who==='p'?M.name:'Agent'+(x.typed?' (typed)':'')}: ${x.text}`));return L.join('\n')}
 const recName=(r,ext)=>`VirtualPrime-Day${r.day}-${String(r.pname||'agent').replace(/[^A-Za-z0-9]+/g,'-')}-${ds(new Date(r.at))}.${ext}`;
-async function recAudio(id){if(ui.aud[id])return ui.aud[id];const r=S.recs[id];const q=await col('recparts').where('rid','==',id).get();const ps=q.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i);
+async function recAudio(id){if(ui.aud[id])return ui.aud[id];const r=S.recs[id]||S.myrecs[id]||{};const q=await (sess.mode==='agent'?col('recparts').where('rid','==',id).where('pid','==',sess.aid):col('recparts').where('rid','==',id)).get();const ps=q.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i);
  if(!ps.length)throw new Error('missing');const bin=atob(ps.map(p=>p.d).join(''));const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
  const b=new Blob([u],{type:r.mime||'audio/webm'});ui.audBlob=ui.audBlob||{};ui.audBlob[id]=b;return ui.aud[id]=URL.createObjectURL(b)}
 async function saveFile(filename,data){if(window.claude){if(!dls){toast('Downloads are not available in this view.');return}try{await dls.save({filename,data})}catch(e){if(e&&e.code!=='declined')toast(e&&e.code==='rejected_extension'?'This file type cannot be downloaded here.':'Could not download the file.')}return}
@@ -870,7 +976,7 @@ function bellHTML(){const ns=Object.entries(S.notes).map(([id,n])=>({id,...n})).
  ${ns.length?ns.map(n=>`<button class="note${n.read?'':' unread'}" data-act="openNote" data-id="${esc(n.id)}"><b>${esc(n.text)}</b><span class="small mute">${esc(ago(n.at))}${n.kind==='reset'?' · Reset their password in Agents':''}</span></button>`).join(''):'<p class="mute small">Nothing new.</p>'}</div>`}
 function renderModal(){const el=$('#modal');const m=ui.modal;if(!m){el.innerHTML='';return}
  let h='';if(m.k==='temp'){const p=S.people[m.id]||{};h=`<div class="row sp"><h2>Temporary password</h2><button class="btn sm ghost" data-act="closeModal">Close</button></div><p>Give this temporary password to <b>${esc(p.name||'')}</b> (${esc(p.email||'')}). They sign in with it and are asked to choose a new one.</p><div class="temp" id="tempPw">${esc(m.pw)}</div><div class="row"><button class="btn acc" data-act="copyPw">Copy password</button></div><p class="small mute">It is shown only once. If it gets lost, reset again.</p>`}
- else if(m.k==='prog')h=progModal(m.id);else if(m.k==='prof'){const p=S.people[m.id];h=`<div class="row sp"><h2>Agent portfolio</h2><button class="btn sm ghost" data-act="closeModal">Close</button></div>${p&&hasProfile(p)?profileHTML(p,m.id,true):`<div class="empty">${esc(p&&p.name||'This agent')} has not completed their profile yet.</div>`}`}else if(m.k==='rec'){const r=S.recs[m.id];h=r?`<div class="row sp"><div><h2>${esc(r.pname)}: Day ${r.day} call</h2><p class="mute small">${esc(new Date(r.at).toLocaleString('en-US'))} · ${fmtDur(r.dur)}</p></div><button class="btn sm ghost" data-act="closeModal">Close</button></div><div class="chat" style="max-height:60vh">${(r.transcript||[]).map(x=>`<div class="msg ${x.who==='p'?'p':'a'}"><b>${x.who==='p'?esc(COURSE[(r.day||5)-1].mock.name):'Agent'+(x.typed?' (typed)':'')}</b>${esc(x.text)}</div>`).join('')}</div>`:''}else if(m.k==='ts')h=tsModal(m.id);
+ else if(m.k==='prog')h=progModal(m.id);else if(m.k==='prof'){const p=S.people[m.id];if(ui.ph[m.id]===undefined)loadPhoto(m.id).then(()=>{if(ui.modal&&ui.modal.id===m.id)renderModal()});h=`<div class="row sp"><h2>Agent profile</h2><button class="btn sm ghost" data-act="closeModal">Close</button></div>${sharePanel(m.id)}${p&&hasProfile(p)?profileHTML(p,m.id,true,ui.ph[m.id]):`<div class="empty">${esc(p&&p.name||'This agent')} has not completed their profile yet.</div>`}`}else if(m.k==='rec'){const r=S.recs[m.id];h=r?`<div class="row sp"><div><h2>${esc(r.pname)}: Day ${r.day} call</h2><p class="mute small">${esc(new Date(r.at).toLocaleString('en-US'))} · ${fmtDur(r.dur)}</p></div><button class="btn sm ghost" data-act="closeModal">Close</button></div><div class="chat" style="max-height:60vh">${(r.transcript||[]).map(x=>`<div class="msg ${x.who==='p'?'p':'a'}"><b>${x.who==='p'?esc(COURSE[(r.day||5)-1].mock.name):'Agent'+(x.typed?' (typed)':'')}</b>${esc(x.text)}</div>`).join('')}</div>`:''}else if(m.k==='ts')h=tsModal(m.id);
  el.innerHTML=`<div class="overlay" data-act="overlay"><div class="modal" role="dialog" aria-modal="true">${h}</div></div>`}
 
 /* ---------- actions ---------- */
@@ -908,7 +1014,7 @@ const ACT={
   const h=await pwHash(p.email,pw);if(await W(()=>col('people').doc(d.id).update({pw:h,mustChange:true,resetRequestedAt:0}))){ui.modal={k:'temp',id:d.id,pw};renderModal()}},
  copyPw:async()=>{try{await navigator.clipboard.writeText(ui.modal.pw);toast('Copied')}catch(e){toast('Copy failed: select the password and copy it.')}},
  rmAgent:async d=>{ui.confirm='';const nm=S.people[d.id]?.name||'Agent';const ok=await W(async()=>{for(const c of['timesheets','notes','recparts','recordings']){const q=await col(c).where('pid','==',d.id).get();for(const x of q.docs)await col(c).doc(x.id).delete()}
-   await col('progress').doc(d.id).delete();const p=S.people[d.id]||{};
+   await col('progress').doc(d.id).delete();const p=S.people[d.id]||{};try{await col('photos').doc(d.id).delete()}catch(e){}if(p.share)try{await dropShare(p.share.token)}catch(e){}
    if(fbAuth)await col('people').doc(d.id).set({role:'agent',name:p.name||'',email:p.email||'',createdAt:p.createdAt||0,access:{training:false,timesheet:false},removed:true,removedAt:Date.now()});else await col('people').doc(d.id).delete()},fbAuth?`${nm} was removed and can no longer use the portal`:`${nm} was removed`);if(!ok)renderMain()},
  resetProg:async d=>{ui.confirm='';await W(()=>col('progress').doc(d.id).delete(),'Training progress cleared')},
  openProg:d=>{ui.confirm='';ui.modal={k:'prog',id:d.id};renderModal()},openTs:d=>{ui.modal={k:'ts',id:d.id};renderModal()},
@@ -924,6 +1030,13 @@ const ACT={
  profEdit:()=>{ui.profEdit=true;renderMain();window.scrollTo({top:0})},profCancel:()=>{ui.profEdit=false;renderMain()},
  copySum:async()=>{try{await navigator.clipboard.writeText($('#pfSum').textContent);toast('Summary copied')}catch(e){toast('Copy failed: select the text and copy it.')}},
  openProfile:d=>{ui.modal={k:'prof',id:d.id};renderModal()},
+ shareProfile:d=>shareProfile(d.id),
+ unshare:async d=>{ui.confirm='';const p=S.people[d.id];if(!p||!p.share)return;const ok=await W(async()=>{await dropShare(p.share.token);await col('people').doc(d.id).update({share:null})},'Link turned off: the shared page no longer opens');renderModal()},
+ copyShare:async()=>{const i=$('#shareLink');try{await navigator.clipboard.writeText(i.value);toast('Link copied')}catch(e){i.select();toast('Press Ctrl+C to copy the link')}},
+ rmPhoto:async()=>{await W(async()=>{await col('photos').doc(sess.aid).delete();await col('people').doc(sess.aid).update({thumb:'',photoAt:Date.now()})},'Photo removed')},
+ feature:async d=>{await W(()=>col('people').doc(sess.aid).update({featuredRec:d.id}),'This call now shows on your profile')},
+ goDay5:()=>{ui.tab='training';ui.day=5;ui.dtab='mock';ui.test=null;render();window.scrollTo({top:0})},
+ pubPlay:()=>pubPlay(),
  closeModal:()=>{ui.modal=null;ui.confirm='';renderModal()},
  overlay:(d,el,e)=>{if(e.target===el){ui.modal=null;renderModal()}}
 };
@@ -934,16 +1047,19 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='prof
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.ts){ui.ts[t.dataset.ts]=t.value;const o=$('#tsTot');if(o)o.textContent=hrs(tsHours(ui.ts))}
  if(t.id==='agQ'){ui.q=t.value;const l=$('#agList');if(l){const all=agents();const q=ui.q.trim().toLowerCase();l.innerHTML=agentRows(all.filter(p=>!q||[p.name,p.email,p.location,p.phone,(p.skills||[]).join(' '),(p.tools||[]).join(' ')].join(' ').toLowerCase().includes(q)),all.length)}}});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.q!=null&&ui.test){ui.test.ans[+t.dataset.q]=+t.value}});
+document.addEventListener('change',async e=>{const t=e.target;if((t.id==='photoIn'||t.id==='suPhoto')&&t.files&&t.files[0]){const f=t.files[0];t.value='';
+  let ph;try{toast('Preparing photo…');ph=await processPhoto(f)}catch(er){toast(er.message||'Could not read that image.');return}
+  if(t.id==='suPhoto'){const fm=$('#loginForm');ui.su=ui.su||{};if(fm)ui.su.prof=readProf(fm).d;ui.su.photo=ph;render();toast('Photo added');return}
+  await W(()=>savePhoto(sess.aid,ph),'Profile photo saved');return}if(t.dataset.q!=null&&ui.test){ui.test.ans[+t.dataset.q]=+t.value}});
 window.addEventListener('hashchange',render);
 
 /* ---------- data ---------- */
 const R={},GOT=new Set(),SUBS={};
 function derive(){const mg=pre=>Object.assign({},...Object.keys(R).filter(k=>k.startsWith(pre)).map(k=>R[k]));
- S.people=R.people||R.me||{};S.progress=R.progress||R.myprog||{};S.ts=mg('ts:');S.notes=R.notes||{};S.recs=R.recs||{}}
+ S.people=R.people||R.me||{};S.progress=R.progress||R.myprog||{};S.ts=mg('ts:');S.notes=R.notes||{};S.recs=R.recs||{};S.myphoto=R.myphoto||{};S.myrecs=R.myrecs||{}}
 function needs(){const n={};if(!db)return n;
  if(sess.mode==='admin'&&sess.admin){n.people=()=>col('people');n.progress=()=>col('progress');n.notes=()=>col('notes').orderBy('at','desc').limit(40);n['ts:'+ui.aweek]=()=>col('timesheets').where('wk','==',ui.aweek);n.recs=()=>col('recordings').orderBy('at','desc').limit(200)}
- else if(sess.mode==='agent'&&sess.aid){const a=sess.aid;n.me=()=>col('people').doc(a);n.myprog=()=>col('progress').doc(a);n['ts:'+a+'|'+ui.fweek]=()=>fbAuth?col('timesheets').where('pid','==',a).where('wk','==',ui.fweek):col('timesheets').where('pw','==',a+'|'+ui.fweek)}
+ else if(sess.mode==='agent'&&sess.aid){const a=sess.aid;n.me=()=>col('people').doc(a);n.myphoto=()=>col('photos').doc(a);n.myrecs=()=>col('recordings').where('pid','==',a);n.myprog=()=>col('progress').doc(a);n['ts:'+a+'|'+ui.fweek]=()=>fbAuth?col('timesheets').where('pid','==',a).where('wk','==',ui.fweek):col('timesheets').where('pw','==',a+'|'+ui.fweek)}
  return n}
 let loadTimer=null;
 function sync(){if(!db)return;const n=needs();
