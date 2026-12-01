@@ -491,13 +491,20 @@ async function fbLogin(fd,mode,form,fail){const email=String(fd.email||'').trim(
    try{await db.collection('notes').add({kind:'signup',pid:u.uid,text:`${name} created an agent account`,at:Date.now(),read:false})}catch(e){}
    ui.loginMode='signin';return}
   const cr=await fbAuth.signInWithEmailAndPassword(email,pass);
-  if(mode==='admin'){const d=await db.collection('admins').doc(cr.user.uid).get();if(!d.exists){await fbAuth.signOut();return fail('This account is not an admin. Use the agent sign-in.')}}
+  if(mode==='admin'){const adm=await adminRecord(cr.user);if(adm===undefined){await fbAuth.signOut();return fail('Could not check admin access. Check that the Firestore rules are published, then try again.')}
+   if(!adm){await fbAuth.signOut();return fail('This account is not an admin. Use the agent sign-in.')}setAdmin(cr.user,adm);render()}
   ui.loginMode='signin'}
  catch(e){console.error(e);fail(e&&e.code&&e.code.startsWith('auth/')?authMsg(e):'Could not finish. Check your connection and try again.')}
  finally{if(btn&&document.contains(btn))btn.disabled=false}}
+async function adminRecord(u){try{await u.getIdToken()}catch(e){}
+ for(const w of[0,500,1500,3000]){if(w)await new Promise(r=>setTimeout(r,w));try{const d=await db.collection('admins').doc(u.uid).get();return d.exists?(d.data()||{}):null}catch(e){console.error('admin check',e)}}
+ return undefined}
+function setAdmin(u,adm){sess={mode:'admin',uid:u.uid,admin:{name:adm.name||u.email}};saveSess();ui.atab=ui.atab||'agents';if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)}
 async function onAuth(u){if(!u){if(sess.mode){sess={};saveSess()}return}
- let adm=null;try{const d=await db.collection('admins').doc(u.uid).get();if(d.exists)adm=d.data()||{}}catch(e){console.error(e)}
- if(adm){sess={mode:'admin',admin:{name:adm.name||u.email}};if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)}else sess={mode:'agent',aid:u.uid};saveSess()}
+ const adm=await adminRecord(u);
+ if(adm){setAdmin(u,adm);return}
+ if(adm===undefined){if(sess.mode==='admin'&&sess.uid===u.uid)return;ui.loginErr='Could not check your account. Check your connection and try again.';sess={};saveSess();try{await fbAuth.signOut()}catch(e){}return}
+ sess={mode:'agent',aid:u.uid};saveSess()}
 async function createAccount(form,fail){const su=ui.su||{};if(!su.email||!su.pass){ui.loginMode='create';render();return}const btn=form.querySelector('button[type=submit]');if(btn)btn.disabled=true;
  const doc=u=>({role:'agent',name:su.name,email:u,createdAt:Date.now(),access:{training:true,timesheet:false},...su.prof,profileAt:Date.now()});
  try{if(fbAuth){const cr=await fbAuth.createUserWithEmailAndPassword(su.email,su.pass);const u=cr.user;await db.collection('people').doc(u.uid).set(doc(u.email));
