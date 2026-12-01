@@ -116,6 +116,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
 .msg{max-width:86%;padding:10px 14px;border-radius:14px;font-size:15px}.msg b{display:block;font-size:12px;color:var(--mute)}
 .msg.p{background:var(--panel);justify-self:start;border-bottom-left-radius:4px}.msg.a{background:var(--accBg);justify-self:end;border-bottom-right-radius:4px}
 .fb{display:grid;gap:10px}.fb ul{margin:0;padding-left:20px}
+.script{display:grid;gap:16px}.sstage{display:grid;gap:8px}.sstage h3{font-size:15px;color:var(--accInk)}
+.sline{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 12px;border-radius:12px;background:var(--panel)}.sline.you{background:var(--accBg)}.sline p{margin:0}
+.swho{font-weight:700;font-size:13px;padding-top:2px}details summary{cursor:pointer;min-height:32px}
+@media(max-width:600px){.sline{grid-template-columns:minmax(0,1fr) auto}.swho{grid-column:1/-1}}
 /* overlay */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:50}
 .modal{background:var(--bg);border-radius:18px;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:clamp(16px,3vw,28px);display:grid;gap:16px}
@@ -158,7 +162,18 @@ const COURSE=[
   {h:'Finish your words',p:'Say the last consonant clearly: help, asked, hold, list, first. Dropped endings change the meaning: "I asked" becomes "I ask", "hold" becomes "hole". Practise slowly first, then at normal speed, and use a mirror to check your lips and tongue.'}],
  pairs:[['pine','fine'],['copy','coffee'],['berry','very'],['best','vest'],['think','sink'],['three','tree'],['ship','sheep'],['live','leave'],['sell','shell'],['sign','shine']],
  say:['Thank you for taking my call.','Is this a good time to talk for a minute?','I have a very quick question about your property.','We work with three families in your area this month.','I will be brief, I know you are busy.','Would you be open to a fair cash offer?'],
- mock:{name:'Linda Parker',voice:'airy',hello:'Hello, this is Linda.',who:'Linda Parker, a homeowner in Dallas, Texas. Polite but busy: she is cooking dinner.',ai:'You are short on time. If the caller is clear and polite, you allow one quick question and say you might think about selling next year. If anything sounds unclear, ask them to repeat.',turns:6,
+ script:[
+  {h:'1. Greet and confirm the name',lines:[['You','Hi, is this Linda?','Short I in "is this".'],['Linda','Yes, this is Linda. Who is calling?']]},
+  {h:'2. Introduce yourself',lines:[['You','Hi Linda, this is {me} from Summit Home Buyers. Thank you for taking my call.','TH in "this" and "thank you": tongue between the teeth.']]},
+  {h:'3. Give the reason for your call',lines:[['You','I will be brief. We are buying houses in your area, and I have a very quick question about your property on Oak Street.','V in "very": top teeth on lower lip. Finish "brief" and "quick".']]},
+  {h:'4. Ask for permission',lines:[['You','Is this a good time to talk for a minute?','Short I in "is this"; let your voice rise at the end.']]},
+  {h:'5. Answer what Linda says',lines:[['If she says yes','Thank you, Linda. Would you be open to a fair cash offer on your home, if the price was right?','F in "fair" and "offer": teeth on lip, no P.'],
+   ['If she is busy','No problem, I know you are busy. When would be a better time to call you back?','B in "busy" and "better": lips together.'],
+   ['If she asks who you are','This is {me} from Summit Home Buyers. We buy houses for cash here in Dallas.','Z sound at the end of "houses" and "buys".'],
+   ['If she asks how you got her number','We use public property records. If you prefer, I can take you off our list.','Stay calm and slow down.'],
+   ['If she is not interested','I understand. Thank you for your time, Linda. Have a great evening.','Falling tone: sound sure, not upset.']]},
+  {h:'6. Close the call',lines:[['You','Thank you so much, Linda. I will send the details and follow up next week. Have a great evening.','TH in "thank"; finish "send" and "week".']]}],
+ mock:{name:'Linda Parker',voice:'airy',hello:'Hello, this is Linda.',who:'Linda Parker, a homeowner in Dallas, Texas. Polite but busy: she is cooking dinner.',ai:'Your house is on Oak Street. You are short on time. If the caller is clear and polite, you allow one quick question and say you might think about selling next year. If anything sounds unclear, ask them to repeat.',turns:6,
   goal:'Open the call: greet Linda, give your name and company (Summit Home Buyers), say why you are calling, and ask if it is a good time.',tips:['Slow, clear TH in "thank you" and "this".','Teeth on lip for the V in "very".','Short I in "Is this a good time?"']},
  test:{mcq:[
   {listen:'coffee',q:'Listen, then choose the word you hear.',o:['copy','coffee'],a:1,alt:{q:'Which word uses the F sound (top teeth on lower lip)?',o:['copy','coffee'],a:1}},
@@ -437,11 +452,15 @@ function dayHTML(){const c=COURSE[ui.day-1];const p=dayP(sess.aid,c.n);const t=u
  <section class="card"><div class="row sp"><div><p class="dnum">DAY ${c.n} · ${esc(c.time)}</p><h1>${esc(c.t)}</h1><p class="mute">${esc(c.goal)}</p></div>${p.passed?`<span class="badge ok">Passed · ${pct(p.best)}%</span>`:''}</div>
  <div class="steps" role="tablist">${steps.map(([k,l,d],i)=>`<button role="tab" data-act="dtab" data-k="${k}" aria-selected="${t===k}"><span class="tick${d?' on':''}">${d?'✓':i+1}</span>${esc(l)} <span class="small mute">${c.plan[i][1]} min</span></button>`).join('')}</div></section>
  <section class="card">${body}</section>`}
+function scriptHTML(c){if(!c.script)return'';const nm=String(me().name||'').split(/\s+/)[0]||'your name';
+ return c.script.map(st=>`<div class="sstage"><h3>${esc(st.h)}</h3>${st.lines.map(([who,t,tip])=>{const txt=t.replace(/\{me\}/g,nm);const you=!/^Linda$/.test(who);
+  return`<div class="sline${you?' you':''}"><span class="swho">${esc(who)}</span><div><p>${esc(txt)}</p>${tip?`<p class="small mute">Watch: ${esc(tip)}</p>`:''}</div>${you?spk(txt):''}</div>`}).join('')}</div>`).join('')}
 function guideHTML(c,p){return`<div class="guide">${c.guide.map(s=>`<section><h2>${esc(s.h)}</h2><p>${s.p}</p>
  ${s.pairs?`<div class="pairs">${s.pairs.map(([a,b])=>`<span class="pr">${esc(a)}${spk(a)}<span class="vs">vs</span>${esc(b)}${spk(b)}</span>`).join('')}</div>`:''}
  ${s.words?`<div class="words">${s.words.map(([w,h])=>`<div class="word"><div><b>${esc(w)}</b> <span>${esc(h)}</span></div>${spk(s.h==='Phonetic alphabet'?h:w)}</div>`).join('')}</div>`:''}
  ${s.objs?`<div class="scroll"><table class="stack"><thead><tr><th>Prospect says</th><th>You reply</th><th></th></tr></thead><tbody>${s.objs.map(([o,r])=>`<tr><td><b>${esc(o)}</b></td><td>${esc(r)}</td><td class="n">${spk(r)}</td></tr>`).join('')}</tbody></table></div>`:''}
  ${s.line?`<div class="callline">${spk(s.line)}<span><span class="small mute">Call line: </span>${esc(s.line)}</span></div>`:''}</section>`).join('')}
+ ${c.script?`<section><h2>Your call script</h2><p>Use this for the mock call and your first real calls. Say it in your own natural voice; listen to each line first, then practise it out loud.</p><div class="script">${scriptHTML(c)}</div></section>`:''}
  <div class="row">${p.guide?'<span class="badge ok">Guide read</span>':''}<button class="btn ${p.guide?'ghost':'acc'}" data-act="markStep" data-k="guide" data-next="drills">${p.guide?'Go to drills':'I have read the guide · go to drills'}</button></div></div>`}
 function drillsHTML(c,p){return`<div class="row sp"><div><h2>Drills</h2><p class="mute">${dict?'Listen, then press <b>Say it</b> and speak. Press <b>Stop</b> when you finish. Green words came through clearly; red words were misheard, so practise those sounds.':'Listen to each line and repeat it out loud three times.'}</p></div></div>
  ${c.pairs.length?`<h3>${c.n===2?'Stress and ending pairs':c.n===3?'Linked phrases':c.n===4?'Ordinals and phonetic letters':'Minimal pairs'}</h3><div class="pgrid">${c.pairs.map((pr,i)=>`<div class="pcard">${pr.map((w,j)=>{const k=`w|${c.n}|${i}|${j}`;const R=ui.res[k];
@@ -466,7 +485,7 @@ function mockHTML(c,p){const m=ui.mock&&ui.mock.day===c.n?ui.mock:null;const M=c
    <form id="mockType" class="row" style="flex:1 1 240px"><input id="mockIn" placeholder="Or type your line…" autocomplete="off" style="flex:1;width:auto"${busy?' disabled':''}><button class="btn ghost" type="submit"${busy?' disabled':''}>Send</button></form></div>
    <div class="row"><button class="btn ghost danger" data-act="mockEnd"${busy?' disabled':''}>End call and get feedback</button></div>`:''}
   ${m.fb?fbHTML(m.fb):''}${m.status==='done'?`<div class="row"><button class="btn acc" data-act="mockStart">Call again</button><button class="btn ghost" data-act="dtab" data-k="test">Go to the test</button></div>`:''}</div>`}
- return`<div class="call">${persona}${right}</div>`}
+ return`<div class="call">${persona}${right}</div>${c.script?`<details class="card soft"${m?'':' open'}><summary><b>Call script for reference</b> <span class="small mute">What to ask and what to say</span></summary><div class="script" style="margin-top:12px">${scriptHTML(c)}</div></details>`:''}`}
 const fbHTML=f=>`<div class="fb"><div class="row"><span class="big" style="font-size:40px">${+f.score||0}</span><span class="mute">/ 100</span></div><p>${esc(f.summary)}</p>
  ${(f.strengths||[]).length?`<div><b>What went well</b><ul>${f.strengths.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
  ${(f.misheard||[]).length?`<div><b>Words to practise</b><div class="scroll"><table class="stack"><thead><tr><th>Heard as</th><th>You likely said</th><th>How to fix it</th></tr></thead><tbody>${f.misheard.map(x=>`<tr><td>${esc(x.heard)}</td><td><b>${esc(x.likely)}</b></td><td>${esc(x.tip)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
