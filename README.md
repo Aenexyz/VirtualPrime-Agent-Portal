@@ -45,7 +45,7 @@ The course content lives in the `COURSE` array near the top of the script in `in
 | Data | Firestore, protected by `firestore.rules` | Claude storage |
 | Listen buttons | Browser voice | Claude voice |
 | Speaking drills and read-aloud test | Browser speech recognition (Chrome or Edge) | Claude dictation |
-| Mock call | Guided call: the prospect follows the day's script | AI prospect that reacts to what the agent says, plus feedback |
+| Mock call | AI prospect (Gemini, through the Cloudflare Worker) with AI review; guided script call and clarity score if the AI is off or busy | AI prospect that reacts to what the agent says, plus feedback |
 | Day 5 call recording | Microphone audio + transcript | Transcript only (the microphone cannot be recorded on claude.ai) |
 
 ## One-time Firebase setup
@@ -68,6 +68,18 @@ Admins sign in with a **username** (for example `VP-Admin`). The portal turns a 
 4. Open the portal, click **Admin sign-in**, and sign in with username `VP-Admin` and that password.
 
 Nobody can make themselves an admin from the portal: admin records can only be added in the Firebase console. Repeat these steps for each extra admin, with a different username.
+
+## AI mock calls (Cloudflare Worker + Gemini)
+
+The AI prospect and the end-of-call review on portal.virtualprime.link run through a small Cloudflare Worker (`worker/vp-ai-worker.js`) that calls Google Gemini. The Gemini key is stored only in Cloudflare, never in this repository or the website. The Worker answers only signed-in portal users from portal.virtualprime.link, builds every prompt itself, and limits each user to 20 requests a minute and 150 an hour.
+
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Create Worker** → name it `vp-ai` → **Deploy**.
+2. **Edit code** → delete the sample code → paste all of `worker/vp-ai-worker.js` → **Deploy**.
+3. Worker → **Settings** → **Variables and Secrets** → **Add** → Type **Secret**, name `GEMINI_API_KEY`, value: your Gemini API key → **Deploy**.
+4. Open the Worker's address (e.g. `https://vp-ai.<your-subdomain>.workers.dev`): it should show `"configured": true`.
+5. Put that address in `firebase-config.js` as `window.VP_AI_URL`, then push.
+
+Optional variables: `GEMINI_MODEL` to choose another Gemini model (default `gemini-3.5-flash-lite`), `ALLOWED_ORIGINS` to allow more websites. If the AI is unavailable, calls fall back to the guided script and the clarity score.
 
 ## GitHub Pages and the domain
 

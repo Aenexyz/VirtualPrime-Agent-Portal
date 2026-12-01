@@ -14,3 +14,7 @@ window.VP_FIREBASE_CONFIG = {
   messagingSenderId: "804580349739",
   appId: "1:804580349739:web:c080562d6664d78e8e176e"
 };
+
+// Address of the Cloudflare Worker that runs the AI prospect and review for mock calls
+// (see worker/vp-ai-worker.js and the README). Leave empty to use guided, script-based calls.
+window.VP_AI_URL = '';

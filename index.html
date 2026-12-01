@@ -384,7 +384,7 @@ const ADMIN_DOMAIN='virtualprime.link';
 const adminEmail=u=>{u=String(u||'').trim().toLowerCase();return u.includes('@')?u:u.replace(/[^a-z0-9._-]/g,'')+'@'+ADMIN_DOMAIN};
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const pwHash=(email,p)=>sha256('vp|'+email+'|'+p);
-let db=null,tts=null,dict=null,sample=null,dls=null,loaded=false,fbAuth=null;
+let db=null,tts=null,dict=null,sample=null,dls=null,loaded=false,fbAuth=null,aiw=null;
 const S={people:{},progress:{},ts:{},notes:{},recs:{},myphoto:{},myrecs:{}};
 let sess=LS.get('vp.sess',{});const saveSess=()=>LS.set('vp.sess',sess);
 const wk0=wkStart(today());
@@ -761,7 +761,7 @@ function drillsHTML(c,p){return`<div class="row sp"><div><h2>Drills</h2><p class
 /* ---------- mock call ---------- */
 const canAudio=()=>!window.claude&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 const RECDAY=5,MAXREC=20*60e3;
-function mockHTML(c,p){const m=ui.mock&&ui.mock.day===c.n?ui.mock:null;const M=c.mock;const fn=M.name.split(' ')[0];const ai=!!sample;const recd=c.n===RECDAY;
+function mockHTML(c,p){const m=ui.mock&&ui.mock.day===c.n?ui.mock:null;const M=c.mock;const fn=M.name.split(' ')[0];const ai=!!(sample||aiw);const recd=c.n===RECDAY;
  const last=p.mock?`<p class="small mute" style="margin:0">Last call: <b style="color:#fff">${p.mock.score!=null?p.mock.score+'/100':'completed'}</b> · ${ago(p.mock.at)}</p>`:'';
  const persona=`<div class="persona"><div class="row" style="gap:14px;align-items:flex-start;flex-wrap:nowrap"><div class="ph">${initials(M.name)}</div><div><h3>${esc(M.name)}</h3><p class="mute small" style="margin:2px 0 0">${esc(M.who)}</p></div></div>
  <div><p class="small mute" style="margin:0">Your goal</p><p style="margin:2px 0 0">${esc(M.goal)}</p></div><div><p class="small mute" style="margin:0">Focus on</p><ul class="small">${M.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>${last}</div>`;
@@ -793,7 +793,7 @@ function stopRecorder(m){return new Promise(ok=>{const r=m&&m.recr;if(!r){ok(nul
  const done=()=>{try{r.stream.getTracks().forEach(t=>t.stop())}catch(e){}const b=r.chunks.length?new Blob(r.chunks,{type:r.mr.mimeType||'audio/webm'}):null;m.dur=Math.round((Date.now()-r.t0)/1000);ok(b)};
  if(r.mr.state==='inactive')done();else{r.mr.addEventListener('stop',done,{once:true});try{r.mr.stop()}catch(e){done()}}})}
 function mockStart(){const c=COURSE[ui.day-1];try{tts&&tts.stop()}catch(e){}if(ui.mock&&ui.mock.recr)stopRecorder(ui.mock);
- const m=ui.mock={day:c.n,ai:!!sample,msgs:[{who:'p',text:c.mock.hello}],gi:1,status:'live',fb:null,spoke:false,turns:0,t0:Date.now()};
+ const m=ui.mock={day:c.n,ai:!!(sample||aiw),msgs:[{who:'p',text:c.mock.hello}],gi:1,status:'live',fb:null,spoke:false,turns:0,t0:Date.now()};
  if(c.n===RECDAY&&canAudio()){navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(stream=>{if(ui.mock!==m||m.status==='done'){stream.getTracks().forEach(t=>t.stop());return}
    const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
    const mr=new MediaRecorder(stream,{...(mt?{mimeType:mt}:{}),audioBitsPerSecond:24000});const r={mr,stream,chunks:[],t0:Date.now()};mr.ondataavailable=e=>{if(e.data&&e.data.size)r.chunks.push(e.data)};mr.start(1000);
@@ -811,10 +811,10 @@ async function mockSend(text,typed){const m=ui.mock;if(!m||m.status!=='live')ret
   if(m.gi>=G.length){m.status='live';mockEnd();return}
   const t=G[m.gi++];m.msgs.push({who:'p',text:t});m.status='live';renderMain();scrollChat();
   if(m.gi>=G.length){m.closing=true;await sayP(t,c.mock.voice);setTimeout(()=>{if(ui.mock===m&&m.status==='live')mockEnd()},700)}else sayIt(t,1,c.mock.voice);return}
- try{const r=await sample(convo(c),{modelTier:'quick',cache:false});let t=String(r&&r.text||'').trim();const end=/\[END\]/i.test(t);t=t.replace(/\[END\]/ig,'').trim()||'Okay. Goodbye.';
+ try{let t,end;if(aiw){const r=await aiw.call({kind:'reply',day:c.n,msgs:m.msgs});t=String(r.text||'').trim()||'Okay. Goodbye.';end=!!r.end}else{const r=await sample(convo(c),{modelTier:'quick',cache:false});t=String(r&&r.text||'').trim();end=/\[END\]/i.test(t);t=t.replace(/\[END\]/ig,'').trim()||'Okay. Goodbye.'}
   if(ui.mock!==m)return;m.msgs.push({who:'p',text:t});m.status='live';renderMain();scrollChat();sayIt(t,1,c.mock.voice);if(end)setTimeout(()=>{if(ui.mock===m&&m.status==='live')mockEnd()},400)}
  catch(e){if(ui.mock!==m)return;m.msgs.pop();m.turns--;m.status='live';renderMain();
-  toast(e&&e.code==='not_granted'?'The AI prospect needs your permission. Press Speak or Send again and allow it.':e&&e.code==='rate_limited'?'The AI prospect is busy. Wait a moment, then send your line again.':'Could not reach the AI prospect. Send your line again.')}}
+  toast(e&&e.code==='not_signed_in'?'Your sign-in expired. Sign out and sign in again.':e&&e.code==='not_granted'?'The AI prospect needs your permission. Press Speak or Send again and allow it.':e&&e.code==='rate_limited'?'The AI prospect is busy. Wait a moment, then send your line again.':'Could not reach the AI prospect. Send your line again.')}}
 const scrollChat=()=>{const ch=$('#chat');if(ch)ch.scrollTop=ch.scrollHeight};
 async function mockEnd(){const m=ui.mock;if(!m||m.status==='fb'||m.status==='done')return;const c=COURSE[m.day-1];if(ui.rec)try{await dict.stop()}catch(e){}ui.rec=null;
  if(!m.msgs.some(x=>x.who==='a')){await stopRecorder(m);ui.mock=null;renderMain();return}
@@ -830,16 +830,17 @@ Return only JSON, no other text: {"score": integer, "summary": "one or two sente
 ${m.spoke?'':'Note: the agent typed every line, so set misheard to [] and say pronunciation was not assessed.'}
 TRANSCRIPT
 ${tr}`;
-  try{if(sample.json){f=await sample.json(prompt,{modelTier:'default'})}else{const r=await sample(prompt,{modelTier:'default'});const mm=String(r.text||'').match(/\{[\s\S]*\}/);f=mm?JSON.parse(mm[0]):null}}
-  catch(e){try{const r=await sample(prompt,{modelTier:'default'});const mm=String(r.text||'').match(/\{[\s\S]*\}/);f=mm?JSON.parse(mm[0]):null}catch(e2){}}
+  if(aiw){try{f=await aiw.call({kind:'review',day:c.n,msgs:m.msgs})}catch(e){console.error(e)}}
+  else try{if(sample.json){f=await sample.json(prompt,{modelTier:'default'})}else{const r=await sample(prompt,{modelTier:'default'});const mm=String(r.text||'').match(/\{[\s\S]*\}/);f=mm?JSON.parse(mm[0]):null}}
+  catch(e){if(!aiw)try{const r=await sample(prompt,{modelTier:'default'});const mm=String(r.text||'').match(/\{[\s\S]*\}/);f=mm?JSON.parse(mm[0]):null}catch(e2){}}
   if(ui.mock!==m)return;
   f=f&&typeof f==='object'?{score:Math.max(0,Math.min(100,Math.round(+f.score||0))),summary:String(f.summary||''),strengths:(Array.isArray(f.strengths)?f.strengths:[]).slice(0,3).map(String),misheard:(Array.isArray(f.misheard)?f.misheard:[]).slice(0,5).map(x=>({heard:String(x&&x.heard||''),likely:String(x&&x.likely||''),tip:String(x&&x.tip||'')})),next:(Array.isArray(f.next)?f.next:[]).slice(0,3).map(String)}
    :{score:0,summary:'Feedback could not be generated this time. Your call was still saved.',strengths:[],misheard:[],next:[],failed:true};
   m.fb=f}
- if(!m.ai)m.clarity=clarityScore(m,c);
+ if(!m.ai||(m.fb&&m.fb.failed))m.clarity=clarityScore(m,c);if(m.fb&&m.fb.failed&&m.clarity!=null){m.fb.score=m.clarity;m.fb.summary='The AI review is not available right now, so this score is your clarity score: how clearly speech recognition heard your lines compared with the script.'}
  m.status='done';renderMain();
  if(c.n===RECDAY)saveRecording(m);
- await saveProg(P=>{const d=P.days[c.n]=P.days[c.n]||{};d.mock={at:Date.now(),score:f&&!f.failed?f.score:(m.ai?null:(m.clarity??null)),summary:f?f.summary:(m.clarity!=null?`Guided call: clarity score ${m.clarity}/100.`:'Guided practice call completed.'),spoke:m.spoke,misheard:f?f.misheard:[],guided:!m.ai};d.mocks=[d.mock,...(d.mocks||[])].slice(0,5)})}
+ await saveProg(P=>{const d=P.days[c.n]=P.days[c.n]||{};d.mock={at:Date.now(),score:f&&!f.failed?f.score:(m.clarity??null),summary:f?f.summary:(m.clarity!=null?`Guided call: clarity score ${m.clarity}/100.`:'Guided practice call completed.'),spoke:m.spoke,misheard:f?f.misheard:[],guided:!m.ai};d.mocks=[d.mock,...(d.mocks||[])].slice(0,5)})}
 function clarityScore(m,c){const nm=String(me().name||'').split(/\s+/)[0]||'';const fn=c.mock.name.split(' ')[0];const lines=[];
  (c.script||[]).forEach(st=>st.lines.forEach(([who,t])=>{if(who!==fn)lines.push(t.replace(/\{me\}/g,nm))}));
  const spoken=m.msgs.filter(x=>x.who==='a'&&!x.typed&&x.text&&!/^\(said/.test(x.text));if(!spoken.length||!lines.length)return null;
@@ -864,8 +865,8 @@ async function saveRecording(m){if(m.upload==='saving'||m.upload==='saved')retur
  try{const b64=m.blob&&m.blob.size?await blobB64(m.blob):'';const CH=700000;const n=Math.ceil(b64.length/CH);
   const rid=m.rid||(m.rid=('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)));
   for(let i=0;i<n;i++)await col('recparts').doc(rid+'_'+i).set({rid,pid:sess.aid,i,d:b64.slice(i*CH,(i+1)*CH)});
-  await col('recordings').doc(rid).set({pid:sess.aid,pname:me().name||'',email:me().email||'',day:m.day,at:Date.now(),dur:m.dur||0,mode:m.ai?'ai':'guided',
-   transcript:m.msgs.map(x=>({who:x.who,text:String(x.text).slice(0,2000),typed:!!x.typed})),hasAudio:n>0,mime:m.blob?(m.blob.type||'audio/webm'):'',size:m.blob?m.blob.size:0,parts:n,score:m.ai?(m.fb&&!m.fb.failed?m.fb.score:null):(m.clarity??null)});
+  await col('recordings').doc(rid).set({pid:sess.aid,pname:me().name||'',email:me().email||'',day:m.day,at:Date.now(),dur:m.dur||0,mode:m.fb&&!m.fb.failed?'ai':'guided',
+   transcript:m.msgs.map(x=>({who:x.who,text:String(x.text).slice(0,2000),typed:!!x.typed})),hasAudio:n>0,mime:m.blob?(m.blob.type||'audio/webm'):'',size:m.blob?m.blob.size:0,parts:n,score:m.fb&&!m.fb.failed?m.fb.score:(m.clarity??null)});
   m.upload='saved'}catch(e){console.error(e);m.upload='failed'}
  if(ui.mock===m)renderMain()}
 async function saveProg(fn,ok){const P=clone(prog(sess.aid));P.days=P.days||{};fn(P);P.pname=me().name||'';P.updatedAt=Date.now();return W(()=>col('progress').doc(sess.aid).set(P),ok)}
@@ -1092,6 +1093,10 @@ function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecogni
  db=fbr&&fbr.db||null;fbAuth=fbr&&fbr.auth||null;
  if(fbAuth)await new Promise(ok=>{let first=true;fbAuth.onAuthStateChanged(async u=>{await onAuth(u);if(first){first=false;ok()}else render()})});
  if(!window.claude){tts=tts||webTts();dict=dict||webDict()}
+ const AIURL=String(window.VP_AI_URL||'').replace(/\/+$/,'');
+ if(fbAuth&&/^https:\/\//.test(AIURL))aiw={async call(body){const u=fbAuth.currentUser;if(!u)throw{code:'not_signed_in'};const tok=await u.getIdToken();
+   const r=await fetch(AIURL+'/v1/mock',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)});
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:j.error||('http_'+r.status),message:j.message||''};return j}};
  loaded=true;wireDict();
  if(!db)dbNote(useFb?'Could not connect to Firebase. Check firebase-config.js, and that Firestore and Email/Password sign-in are turned on in your Firebase project.':window.claude?'Saving is not available in this view. Open the portal on claude.ai while signed in.':'Saving is not set up on this copy. Add your Firebase project settings to firebase-config.js (see the README).');
  render()})();
