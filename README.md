@@ -56,14 +56,14 @@ Project: `virtualprime-agent-portal`. The web settings are already in `firebase-
 
 ### Create your admin account
 
-Admins are added by hand, so nobody can make themselves an admin from the portal.
+Admins sign in with a **username** (for example `VP-Admin`). The portal turns a username into a sign-in email by adding `@virtualprime.link`, so `VP-Admin` signs in as `vp-admin@virtualprime.link`. An admin can also type a full email address instead.
 
-1. Authentication → Users → **Add user**: enter your email and a strong password.
+1. Authentication → Users → **Add user**: email `vp-admin@virtualprime.link` and the admin password.
 2. Copy the new user's **User UID**.
-3. Firestore Database → **Start collection** → Collection ID `admins` → Document ID: paste the UID → add a field `name` (string) with your name → Save.
-4. Open the portal, click **Admin sign-in**, and sign in with that email and password.
+3. Firestore Database → `admins` collection → **Add document** → Document ID: paste the UID → field `name` (string), e.g. `VP Admin` → Save.
+4. Open the portal, click **Admin sign-in**, and sign in with username `VP-Admin` and that password.
 
-Repeat for each extra admin.
+Nobody can make themselves an admin from the portal: admin records can only be added in the Firebase console. Repeat these steps for each extra admin, with a different username.
 
 ## GitHub Pages and the domain
 
@@ -79,4 +79,4 @@ Repeat for each extra admin.
 - Removing an agent deletes their training and timesheet data and blocks the account. To delete their login completely, also delete them under Authentication → Users.
 - Day 5 recordings are stored in Firestore (audio split into pieces under the 1 MB document limit), so no paid Firebase Storage plan is needed. Only admins can list, play or download them. A recording stops after 20 minutes.
 - Known limit: test scores are worked out in the agent's browser, so a technical agent could edit their *own* training record. Making scores tamper-proof would need server-side grading (Firebase Cloud Functions).
-- The `ADMINS` hash in `index.html` is used only by the copy on claude.ai, not by the Firebase site.
+- The `ADMINS` hash in `index.html` is used only by the copy on claude.ai, not by the Firebase site. On your domain the admin password lives only in Firebase Authentication.

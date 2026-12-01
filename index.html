@@ -369,7 +369,9 @@ const slug=s=>String(s||'').toLowerCase().trim().replace(/[^a-z0-9_\-.~:@+]/g,'-
 const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 const clone=o=>JSON.parse(JSON.stringify(o||{}));
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
-const ADMINS={'c3644963c922219fe34eec36c6eb40efd583149f86cab77002f0e0273cf3cac3':'Admin'};
+const ADMINS={'ca4d647576e53ede70cd4a6e5cace90b14220352957e04f36a40c4e0bde93039':'VP-Admin'};
+const ADMIN_DOMAIN='virtualprime.link';
+const adminEmail=u=>{u=String(u||'').trim().toLowerCase();return u.includes('@')?u:u.replace(/[^a-z0-9._-]/g,'')+'@'+ADMIN_DOMAIN};
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const pwHash=(email,p)=>sha256('vp|'+email+'|'+p);
 let db=null,tts=null,dict=null,sample=null,dls=null,loaded=false,fbAuth=null;
@@ -462,7 +464,7 @@ function header(v){const label=v==='admin'?'Admin':'Agent';const name=v==='admin
  <button class="btn sm" data-act="signout">Sign out</button></div></header>`}
 
 function loginHTML(v){const adm=v==='adminLogin';const m=adm?'admin':ui.loginMode;const cr=m==='create',c2=m==='create2',fg=m==='forgot',np=m==='newpw';const su=ui.su||{};
- const fields=adm?`<label class="f"><span class="req">${fbAuth?'Email':'Username'}</span><input name="${fbAuth?'email':'user'}" ${fbAuth?'type="email"':''} required autocomplete="username" autocapitalize="off" spellcheck="false"></label><label class="f"><span class="req">Password</span><input name="pass" type="password" required autocomplete="current-password"></label>`
+ const fields=adm?`<label class="f"><span class="req">Username</span><input name="user" required autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="VP-Admin"></label><label class="f"><span class="req">Password</span><input name="pass" type="password" required autocomplete="current-password"></label>`
  :fg?(ui.resetSent?'':`<label class="f"><span class="req">Email</span><input name="email" type="email" required autocomplete="email"></label>`)
  :np?`<label class="f"><span class="req">New password</span><input name="pass" type="password" required minlength="6" autocomplete="new-password"><small>At least 6 characters.</small></label><label class="f"><span class="req">Confirm new password</span><input name="pass2" type="password" required minlength="6" autocomplete="new-password"></label>`
  :c2?`<p class="small mute" style="margin:0">Step 2 of 2 · About you</p>${profFields(su.prof||{},true)}`
@@ -480,7 +482,7 @@ function loginHTML(v){const adm=v==='adminLogin';const m=adm?'admin':ui.loginMod
 
 const AUTHMSG={'auth/invalid-credential':'Incorrect email or password.','auth/invalid-login-credentials':'Incorrect email or password.','auth/wrong-password':'Incorrect email or password.','auth/user-not-found':'Incorrect email or password.','auth/invalid-email':'Enter a valid email address.','auth/email-already-in-use':'An account with this email already exists. Sign in instead.','auth/weak-password':'Choose a stronger password (at least 6 characters).','auth/too-many-requests':'Too many attempts. Wait a few minutes, or reset your password.','auth/network-request-failed':'No connection. Check your internet and try again.','auth/user-disabled':'This account has been turned off. Contact your admin.'};
 const authMsg=e=>AUTHMSG[e&&e.code]||'Something went wrong. Try again.';
-async function fbLogin(fd,mode,form,fail){const email=String(fd.email||'').trim().toLowerCase();const pass=String(fd.pass||'');const btn=form.querySelector('button[type=submit]');
+async function fbLogin(fd,mode,form,fail){const email=mode==='admin'?adminEmail(fd.user):String(fd.email||'').trim().toLowerCase();const pass=String(fd.pass||'');const btn=form.querySelector('button[type=submit]');
  if(!/^\S+@\S+\.\S+$/.test(email))return fail('Enter a valid email address.');
  if(mode==='forgot'){try{await fbAuth.sendPasswordResetEmail(email)}catch(e){if(e.code!=='auth/user-not-found')return fail(authMsg(e))}ui.resetSent=true;render();return}
  if(pass.length<6)return fail('Passwords are at least 6 characters.');
@@ -492,10 +494,10 @@ async function fbLogin(fd,mode,form,fail){const email=String(fd.email||'').trim(
    ui.loginMode='signin';return}
   const cr=await fbAuth.signInWithEmailAndPassword(email,pass);
   if(mode==='admin'){const adm=await adminRecord(cr.user);if(adm===undefined){await fbAuth.signOut();return fail(`Your email and password are correct, but the admin check was refused (${adminRecord.err||'unknown error'}). Re-publish the Firestore rules from firestore.rules, then try again.`)}
-   if(!adm){const uid=cr.user.uid,em=cr.user.email;await fbAuth.signOut();ui.adminFix={uid,em};return fail(`Your email and password are correct, but ${em} is not set up as an admin yet. In Firestore → admins, the document ID must be exactly: ${uid}`)}setAdmin(cr.user,adm);render()}
+   if(!adm){const uid=cr.user.uid,em=cr.user.email;await fbAuth.signOut();ui.adminFix={uid,em};return fail(`Your email and password are correct, but ${String(fd.user||'').trim()} (${em}) is not set up as an admin yet. In Firestore → admins, the document ID must be exactly: ${uid}`)}setAdmin(cr.user,adm);render()}
   ui.loginMode='signin'}
  catch(e){console.error(e);const bad=e&&/invalid-credential|invalid-login|wrong-password|user-not-found/.test(e.code||'');
-  fail(bad&&mode==='admin'?`Incorrect email or password (${e.code}). Check that the email matches Firebase → Authentication → Users exactly, letter for letter. If you are unsure of the password, use "Forgot your password?" on the agent sign-in page.`:e&&e.code&&e.code.startsWith('auth/')?authMsg(e)+` (${e.code})`:'Could not finish. Check your connection and try again.')}
+  fail(bad&&mode==='admin'?`Incorrect username or password (${e.code}). The username ${String(fd.user||'').trim()} signs in as ${email}: that account must exist in Firebase → Authentication → Users, with this password.`:e&&e.code&&e.code.startsWith('auth/')?authMsg(e)+` (${e.code})`:'Could not finish. Check your connection and try again.')}
  finally{if(btn&&document.contains(btn))btn.disabled=false}}
 async function adminRecord(u){try{await u.getIdToken()}catch(e){}
  for(const w of[0,500,1500,3000]){if(w)await new Promise(r=>setTimeout(r,w));try{const d=await db.collection('admins').doc(u.uid).get();return d.exists?(d.data()||{}):null}catch(e){console.error('admin check',e);adminRecord.err=e&&(e.code||e.message)}}
